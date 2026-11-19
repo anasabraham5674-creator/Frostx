@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<title>FrostX — التقرير الشامل للمشروع</title>
+<style>
+  :root {
+    --ink: #101826;
+    --ink-soft: #34445c;
+    --muted: #67788f;
+    --line: #d9e2ec;
+    --paper: #ffffff;
+    --wash: #f3f7fa;
+    --wash-2: #eaf3f6;
+    --frost: #0d7a71;
+    --frost-deep: #07524d;
+    --frost-soft: #d8f1ee;
+    --sky: #2c6fb0;
+    --amber: #a35c00;
+    --amber-soft: #fdf1dd;
+    --red: #b32630;
+    --red-soft: #fbe9ea;
+    --night: #08131d;
+    --night-2: #0f2230;
+  }
+
+  @page { size: A4; margin: 16mm 15mm 15mm; }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Segoe UI", "Sakkal Majalla", "Traditional Arabic", "Tahoma", sans-serif;
+    font-size: 10.4pt;
+    line-height: 1.78;
+    text-align: right;
+  }
+
+  p { margin: 0 0 0.65em; }
+  strong { font-weight: 700; color: var(--ink); }
+  em { font-style: normal; color: var(--frost-deep); font-weight: 600; }
+  small { font-size: 0.82em; color: var(--muted); }
+  ul, ol { margin: 0 0 0.7em; padding-inline-start: 1.1em; }
+  li { margin-bottom: 0.22em; }
+  a { color: var(--sky); text-decoration: none; }
+
+  .ltr, code, .num {
+    direction: ltr; unicode-bidi: isolate; font-family: "Consolas", "Segoe UI", monospace;
+    font-size: 0.92em;
+  }
+  .num { font-family: "Segoe UI", sans-serif; font-weight: 600; }
+
+  /* ── الغلاف ─────────────────────────────────────────── */
+  .cover {
+    margin: 0;
+    height: 264mm;
+    padding: 14mm 14mm 12mm;
+    background:
+      radial-gradient(120% 70% at 85% 0%, rgba(45, 190, 178, 0.30), transparent 62%),
+      radial-gradient(90% 60% at 0% 100%, rgba(58, 120, 190, 0.22), transparent 60%),
+      linear-gradient(155deg, #06121b 0%, #0b2130 55%, #071722 100%);
+    color: #eaf6f8;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    break-after: page;
+    overflow: hidden;
+  }
+  .cover::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 26mm),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 26mm);
+    mask-image: radial-gradient(80% 60% at 50% 40%, #000, transparent 78%);
+  }
+  .cover > * { position: relative; z-index: 1; }
+
+  .cover-top { display: flex; align-items: center; justify-content: space-between; gap: 10mm; }
+  .brand { display: flex; align-items: center; gap: 4mm; }
+  .brand-mark {
+    width: 17mm; height: 17mm; border-radius: 5mm;
+    background: linear-gradient(145deg, #6fe3da, #2a9d94 55%, #176d68);
+    display: grid; place-items: center;
+    font-size: 22pt; color: #04201f; font-weight: 700;
+    box-shadow: 0 6mm 16mm rgba(31, 200, 188, 0.28);
+  }
+  .brand-name { font-size: 20pt; font-weight: 700; letter-spacing: 0.4pt; line-height: 1.2; }
+  .brand-sub { font-size: 8.6pt; color: #9fc4cd; margin-top: 1mm; letter-spacing: 0.3pt; }
+
+  .cover-tag {
+    font-size: 8.4pt; border: 0.35mm solid rgba(111, 227, 218, 0.45);
+    color: #a9e8e2; padding: 1.6mm 4mm; border-radius: 99mm; white-space: nowrap;
+  }
+
+  .cover-mid { margin-top: 6mm; }
+  .cover-kicker {
+    font-size: 9.4pt; color: #7fd8d0; letter-spacing: 0.8pt; margin-bottom: 5mm;
+  }
+  .cover-title {
+    font-size: 34pt; line-height: 1.22; font-weight: 700; margin: 0 0 5mm;
+    color: #f4fdfe;
+  }
+  .cover-title span { color: #6fe0d6; }
+  .cover-lead {
+    font-size: 12.4pt; line-height: 1.75; color: #c4dde3; max-width: 150mm; margin: 0;
+  }
+  .cover-rule { width: 34mm; height: 1.1mm; background: #4fd2c7; margin: 7mm 0; border-radius: 2mm; }
+
+  .cover-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin-top: 4mm; }
+  .cover-fact {
+    border: 0.3mm solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05);
+    border-radius: 3mm; padding: 4mm 3.5mm;
+  }
+  .cover-fact b { display: block; font-size: 16pt; color: #8ce6dd; line-height: 1.3; }
+  .cover-fact span { font-size: 7.8pt; color: #a9c3cb; line-height: 1.5; display: block; margin-top: 1mm; }
+
+  .cover-meta {
+    border-top: 0.3mm solid rgba(255,255,255,0.16);
+    padding-top: 5mm; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 5mm;
+    font-size: 8.8pt; color: #a9c3cb;
+  }
+  .cover-meta b { display: block; color: #eaf6f8; font-size: 10pt; margin-bottom: 1mm; font-weight: 600; }
+  .cover-meta p { margin: 0; line-height: 1.65; }
+
+  /* ── بنية الصفحات ───────────────────────────────────── */
+  .page { break-before: page; }
+  .page:first-of-type { break-before: auto; }
+
+  p { orphans: 2; widows: 2; }
+  h2, h3, h4 { break-after: avoid; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+
+  .sec-head { border-bottom: 0.45mm solid var(--line); padding-bottom: 3mm; margin-bottom: 5mm; }
+  .sec-num {
+    font-size: 8pt; color: var(--frost); font-weight: 700; letter-spacing: 1pt;
+    display: block; margin-bottom: 1mm;
+  }
+  h2 {
+    font-size: 19pt; line-height: 1.3; margin: 0 0 1.5mm; color: var(--ink);
+    font-weight: 700;
+  }
+  .sec-sub { font-size: 9.4pt; color: var(--muted); margin: 0; }
+
+  h3 {
+    font-size: 12.6pt; margin: 5.5mm 0 2mm; color: var(--frost-deep);
+    font-weight: 700;
+  }
+  h4 { font-size: 10.6pt; margin: 4mm 0 1.5mm; color: var(--ink); font-weight: 700; }
+
+  .lead { font-size: 11.2pt; color: var(--ink-soft); }
+  .muted { color: var(--muted); }
+
+  /* ── صناديق ─────────────────────────────────────────── */
+  .box {
+    background: var(--wash); border: 0.3mm solid var(--line);
+    border-radius: 2.5mm; padding: 4mm 4.5mm; margin: 3.5mm 0;
+    break-inside: avoid;
+  }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .box-title { font-size: 9pt; font-weight: 700; color: var(--frost-deep); margin-bottom: 1.5mm; }
+
+  .callout {
+    border-inline-start: 1.3mm solid var(--frost);
+    background: var(--frost-soft);
+    padding: 3.5mm 4.5mm; border-radius: 0 2mm 2mm 0; margin: 3.5mm 0;
+    break-inside: avoid;
+  }
+  .callout.warn { border-color: var(--amber); background: var(--amber-soft); }
+  .callout.risk { border-color: var(--red); background: var(--red-soft); }
+  .callout p:last-child { margin: 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+
+  .card {
+    border: 0.3mm solid var(--line); border-radius: 2.5mm; padding: 3.5mm 4mm;
+    background: #fff; break-inside: avoid;
+  }
+  .card h4 { margin: 0 0 1.2mm; font-size: 10pt; }
+  .card p { margin: 0; font-size: 9.2pt; color: var(--ink-soft); line-height: 1.65; }
+
+  .stat {
+    border: 0.3mm solid var(--line); border-radius: 2.5mm; padding: 3.2mm 3.5mm;
+    background: var(--wash); break-inside: avoid;
+  }
+  .stat b { display: block; font-size: 15pt; color: var(--frost-deep); line-height: 1.25; }
+  .stat span { font-size: 8pt; color: var(--muted); display: block; margin-top: 0.8mm; line-height: 1.5; }
+
+  /* ── جداول ──────────────────────────────────────────── */
+  table {
+    width: 100%; border-collapse: collapse; margin: 3mm 0 4mm;
+    font-size: 8.8pt; line-height: 1.55; break-inside: avoid;
+  }
+  caption {
+    caption-side: top; text-align: right; font-size: 8.6pt; color: var(--muted);
+    padding-bottom: 1.5mm;
+  }
+  th {
+    background: var(--night-2); color: #eaf6f8; font-weight: 600;
+    padding: 2.2mm 2.4mm; text-align: right; border: 0.25mm solid var(--night-2);
+  }
+  td {
+    padding: 2mm 2.4mm; border: 0.25mm solid var(--line); vertical-align: top;
+    color: var(--ink-soft);
+  }
+  tbody tr:nth-child(even) td { background: #f7fafb; }
+  td strong { color: var(--ink); }
+  td.ltr, th.ltr { text-align: left; }
+  .t-compact td, .t-compact th { padding: 1.6mm 2mm; }
+  tfoot td { background: var(--wash-2) !important; font-weight: 600; color: var(--ink); }
+
+  /* ── أرقام ومعادلات ─────────────────────────────────── */
+  .formula {
+    direction: ltr; text-align: left; font-family: "Cambria Math", "Consolas", serif;
+    background: #f7fafb; border: 0.3mm solid var(--line); border-radius: 2mm;
+    padding: 3mm 4mm; margin: 2.5mm 0; font-size: 10pt; color: #12232f;
+    break-inside: avoid;
+  }
+  .formula span { color: var(--muted); font-size: 8.4pt; font-family: "Segoe UI", sans-serif; }
+
+  /* ── مخطط الطبقات ───────────────────────────────────── */
+  .stack { display: grid; gap: 2mm; margin: 4mm 0; }
+  .layer {
+    display: grid; grid-template-columns: 30mm 1fr; gap: 4mm; align-items: center;
+    border: 0.3mm solid var(--line); border-radius: 2mm; padding: 3mm 3.5mm;
+    background: #fff; break-inside: avoid;
+  }
+  .layer b { font-size: 8.6pt; color: var(--frost-deep); }
+  .layer span { font-size: 8.8pt; color: var(--ink-soft); }
+  .layer.dark { background: var(--night-2); border-color: var(--night-2); }
+  .layer.dark b { color: #7fe4da; }
+  .layer.dark span { color: #c6dde4; }
+
+  /* ── صور ────────────────────────────────────────────── */
+  figure { margin: 4mm 0; break-inside: avoid; }
+  figure img {
+    width: 100%; border-radius: 2mm; border: 0.3mm solid var(--line);
+    display: block;
+  }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1.5mm; line-height: 1.6; }
+
+  /* ── أسئلة وأجوبة ───────────────────────────────────── */
+  .qa { break-inside: avoid; border-bottom: 0.25mm dashed var(--line); padding: 3mm 0 2.4mm; }
+  .qa:last-child { border-bottom: 0; }
+  .qa-q {
+    font-size: 10.2pt; font-weight: 700; color: var(--ink); margin: 0 0 1.2mm;
+    display: flex; gap: 2.5mm; align-items: baseline;
+  }
+  .qa-q i {
+    font-style: normal; font-size: 8pt; color: #fff; background: var(--frost);
+    border-radius: 1.2mm; padding: 0.2mm 1.8mm; flex: 0 0 auto;
+  }
+  .qa-a { margin: 0; font-size: 9.6pt; color: var(--ink-soft); line-height: 1.72; }
+  .qa-a b { color: var(--ink); }
+
+  /* ── فهرس ───────────────────────────────────────────── */
+  .toc-page { break-before: page; }
+  .toc-page h3 { margin-top: 0; font-size: 15pt; }
+  .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 10mm; margin-top: 5mm; }
+  .toc div {
+    display: flex; gap: 3mm; align-items: baseline; font-size: 10.2pt;
+    border-bottom: 0.2mm dotted var(--line); padding: 2.4mm 0;
+  }
+  .toc b { color: var(--frost); font-size: 9pt; }
+  .toc b { color: var(--frost); font-size: 8.4pt; flex: 0 0 auto; }
+  .toc span { color: var(--ink-soft); }
+
+  .card-table th { background: var(--wash-2); color: var(--frost-deep); border-color: var(--line); font-size: 8.8pt; }
+  .card-table td { background: #fff !important; font-size: 9pt; color: var(--ink-soft); }
+  .card-table tr:nth-child(even) td { background: #fbfdfe !important; }
+
+  .closing {
+    margin-top: 8mm; padding: 6mm; border-radius: 3mm; text-align: center;
+    background: linear-gradient(150deg, #06121b, #0b2130); color: #dfeef2;
+    break-inside: avoid;
+  }
+  .closing .big { font-size: 16pt; font-weight: 700; color: #7fe4da; margin-bottom: 2mm; }
+  .closing p:last-child { margin: 0; font-size: 9pt; color: #a9c6ce; }
+
+  .refs { font-size: 8.8pt; color: var(--ink-soft); }
+  .refs li { margin-bottom: 1.8mm; line-height: 1.6; }
+  .refs .ltr { font-size: 0.95em; }
+
+  .sign {
+    margin-top: 8mm; display: grid; grid-template-columns: 1fr 1fr; gap: 10mm;
+    font-size: 9pt; color: var(--muted);
+  }
+  .sign div { border-top: 0.3mm solid var(--line); padding-top: 2mm; }
+
+  .avoid { break-inside: avoid; }
+  .mt { margin-top: 4mm; }
+  .mb0 { margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ الغلاف ══════════ -->
+<div class="cover">
+  <div class="cover-top">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <div>
+        <div class="brand-name">FrostX</div>
+        <div class="brand-sub">فراست إكس — إنذار وحماية من الصقيع</div>
+      </div>
+    </div>
+    <div class="cover-tag">ملف تقديم أمام اللجنة العلمية</div>
+  </div>
+
+  <div class="cover-mid">
+    <div class="cover-kicker">التقرير الشامل للمشروع · الإصدار 1.0</div>
+    <h1 class="cover-title">من مقياسٍ في الهواء<br />إلى <span>حمايةٍ على سطح الورقة</span></h1>
+    <div class="cover-rule"></div>
+    <p class="cover-lead">
+      منظومة جزائرية منخفضة التكلفة تجمع جهازًا ميدانيًا وتطبيقًا وتطبيق ويب،
+      تقيس حرارة سطح النبات وتتوقّع أدنى حرارة قبل الفجر، ثم تُنذر وتتدخّل
+      بالرشّ والمروحة قبل أن يتجمّد النسيج — لا بعد أن ييبس.
+    </p>
+    <div class="cover-facts">
+      <div class="cover-fact"><b>0.5°C</b><span>دقّة حساس DS18B20 بعد المتوسط المتحرّك</span></div>
+      <div class="cover-fact"><b>1.4°C</b><span>خطأ نموذج FAO المستخدم في التوقّع</span></div>
+      <div class="cover-fact"><b>2</b><span>محصولان مدعومان: البطاطا والطماطم</span></div>
+      <div class="cover-fact"><b>~9,000</b><span>دينار تكلفة العقدة الواحدة (تقدير)</span></div>
+    </div>
+  </div>
+
+  <div class="cover-meta">
+    <div>
+      <b>الفريق</b>
+      <p>كناز عبد الجليل · قراش محمد إقبال · عامر براهيم</p>
+    </div>
+    <div>
+      <b>المؤسسة</b>
+      <p>المدرسة العليا للفلاحة الصحراوية — الوادي</p>
+    </div>
+    <div>
+      <b>التاريخ</b>
+      <p>نوفمبر 2026 · وثيقة قابلة للتحديث</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 1. ملخص ══════════ -->
+<section>
+  <div class="sec-head">
+    <span class="sec-num">01 — الملخص التنفيذي</span>
+    <h2>المشكلة في سطر، والحلّ في ثلاثة</h2>
+    <p class="sec-sub">خلاصة يستطيع عضو اللجنة قراءتها في دقيقتين، ثم يجد تفصيلها في الأقسام التالية.</p>
+  </div>
+
+  <p class="lead">
+    الصقيع في الوادي لا يُقاس بمقياس الحرارة الذي نراه في نشرات الطقس. الهواء على ارتفاع مترين قد
+    يكون عند <span class="num">+4 °C</span> بينما سطح الورقة — الذي يشعّ حرارته إلى سماء صافية —
+    عند <span class="num">−1 °C</span>. النتيجة أن المزارع يقرأ «لا خطر» في الصباح، ثم يجد حقله
+    محترقًا. هذه الفجوة بين <em>حرارة الهواء</em> و<em>حرارة النبات</em> هي جوهر FrostX.
+  </p>
+
+  <p>
+    يتكوّن FrostX من ثلاث قطع متكاملة: <strong>عقدة ميدانية</strong> على ESP32 تقيس كل ثانية حرارة
+    الهواء وحرارة السطح والرطوبة، وتقرّر محليًا تشغيل الرشّ أو المروحة دون انتظار إنترنت؛
+    <strong>تطبيق ويب</strong> يعمل على الهاتف ويستقبل القراءات عبر USB أو الشبكة المحلية أو
+    WebSocket، ويعرض الحالة والتحكّم والتحليل ويرسل إشعارًا على الهاتف عند أدنى شك؛
+    و<strong>موقع تعريفي</strong> يشرح المشكلة والحلّ ويجمع اهتمام المزارعين والشركاء.
+  </p>
+
+  <div class="grid-3 mt">
+    <div class="stat"><b>4.60 Mt</b><span>إنتاج الجزائر من البطاطا سنة 2024 على 135,414 هكتارًا (FAOSTAT)</span></div>
+    <div class="stat"><b>45%</b><span>حصة الوادي من الإنتاج الوطني للبطاطا في العروة المتأخّرة 2025</span></div>
+    <div class="stat"><b>0.7%</b><span>نسبة المحصول التي يكفي أن ينقذها الجهاز ليعادل كلفته</span></div>
+  </div>
+
+  <h3>لماذا هذا المشروع جدير بالتقديم؟</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h4>فجوة قياس حقيقية</h4>
+      <p>أنظمة الأرصاد تقيس الهواء على ارتفاع معياري؛ الصقيع الإشعاعي يقتل عند السطح. نحن نضع الحساس حيث يحدث الضرر.</p>
+    </div>
+    <div class="card">
+      <h4>قرار مستقل عن الشبكة</h4>
+      <p>العقدة تُنذر وتشرّح وتشغّل المروحة محليًا. انقطاع الإنترنت أو الكهرباء لا يُعطّل الحماية الأساسية.</p>
+    </div>
+    <div class="card">
+      <h4>تكلفة في متناول الفلاح</h4>
+      <p>عقدة كاملة بأقل من عُشر تكلفة محطة أرصاد زراعية مستوردة، وبتكلفة تقلّ عن 1% من كلفة إنتاج الهكتار.</p>
+    </div>
+    <div class="card">
+      <h4>قابلية توسّع علمية</h4>
+      <p>نموذج توقّع مبني على FAO-56، ونظام وحدات حرارية GDD، وطبقة استشارات قابلة لإضافة محاصيل وآفات دون إعادة بناء.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <p><strong>الادّعاء الذي نتحمّل مسؤوليته:</strong> أن العقدة تقيس بدقّة معروفة، وأن النموذج يعطي تقديرًا
+    لأدنى حرارة بخطأ في حدود <span class="num">1.4 °C</span> وفق أدبيات FAO، وأن الإنذار المبكر يمنح
+    المزارع نافذة قرار. <strong>ولا ندّعي</strong> أن الجهاز «يمنع الصقيع»؛ هو يمنع <em>الخسارة</em> عبر
+    التدخّل في الوقت المناسب، وهذا فرق سنشرحه أمام اللجنة.</p>
+  </div>
+
+  <div class="toc-page">
+  <h3>محتويات الوثيقة</h3>
+  <div class="toc">
+    <div><b>02</b><span>المشكلة والسياق: فيزياء الصقيع في الوادي</span></div>
+    <div><b>03</b><span>الفكرة والحل: ما هو FrostX وما ليس هو</span></div>
+    <div><b>04</b><span>الأساس البيولوجي: كيف يقتل الصقيع النبات</span></div>
+    <div><b>05</b><span>المعمارية التقنية: من الحساس إلى الشاشة</span></div>
+    <div><b>06</b><span>الجهاز: القطع، التركيب، الصيانة، أنماط الفشل</span></div>
+    <div><b>07</b><span>الخوارزميات والنماذج وحدودها</span></div>
+    <div><b>08</b><span>تصميم التطبيق والموقع</span></div>
+    <div><b>09</b><span>الجدوى الاقتصادية ونموذج العمل</span></div>
+    <div><b>10</b><span>الاستراتيجية التسويقية</span></div>
+    <div><b>11</b><span>النظرة المستقبلية وخارطة الطريق</span></div>
+    <div><b>12</b><span>سيناريو العرض أمام اللجنة (12 دقيقة)</span></div>
+    <div><b>13</b><span>20 سؤالًا متوقّعًا وإجاباتها</span></div>
+    <div><b>14</b><span>المراجع والملاحظات المنهجية</span></div>
+    <div><b>—</b><span>ملحق: بطاقة المشروع التقنية</span></div>
+  </div>
+  </div>
+</section>
+
+<!-- ══════════ 2. المشكلة ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">02 — المشكلة والسياق</span>
+    <h2>ليلة صافية، ريح ساكنة، وحقلٌ يبرد أسرع من الهواء</h2>
+    <p class="sec-sub">لماذا لا تكفي نشرات الطقس، ولماذا الوادي تحديدًا، وما الذي يعنيه ذلك اقتصاديًا.</p>
+  </div>
+
+  <p>
+    الصقيع الإشعاعي (Radiation frost) يحدث في الليالي الصافية والهادئة حين تفقد التربة والنبات
+    حرارتها إلى الفضاء بالأشعة تحت الحمراء أسرع مما تعوّضها الشمس والتيارات الهوائية. الهواء
+    الملامس للسطح يبرد بالتوصيل، ويهبط ويزحف إلى المنخفضات. في الوادي، حيث الرطوبة منخفضة غالبًا
+    والسماء صافية في الشتاء، تكون هذه الشروط متكرّرة، ويكون أثرها على العروة المتأخّرة من البطاطا
+    والطماطم المزروعة في الهواء الطلق مباشرًا.
+  </p>
+
+  <div class="grid-2">
+    <div class="box">
+      <div class="box-title">ما يقيسه مقياس الهواء</div>
+      <p>حرارة الهواء على ارتفاع <span class="num">1.5–2 m</span> داخل صندوق تهوية. رقم واحد يمثّل
+      طبقة جوّية كبيرة، لا سطح النبات.</p>
+    </div>
+    <div class="box">
+      <div class="box-title">ما يقرّره النبات فعلًا</div>
+      <p>حرارة الغلاف حول الورقة، والتي تختلف عن الهواء بـ <span class="num">3–5 °C</span> في الليالي
+      الإشعاعية، وقد تصل الفجوة إلى أكثر من ذلك في الترب المسقّمة الجافة.</p>
+    </div>
+  </div>
+
+  <p>
+    الفارق ليس تفصيلًا أكاديميًا. عندما تكون حرارة الهواء <span class="num">+1 °C</span> وسطح الورقة
+    <span class="num">−3 °C</span>، يكون النبات قد عبر نقطة التجمد بينما المؤشّر العام يقول «فوق الصفر».
+    ولهذا تظهر الأعراض في الصباح على شكل بقع محروقة في الأجزاء المكشوفة والمنخفضة، لا على شكل
+    «موجة صقيع» يعلن عنها أحد.
+  </p>
+
+  <h3>السياق الجزائري بالأرقام</h3>
+  <p>
+    البطاطا محصول استراتيجي في الجزائر، وتُزرع على ثلاث عروات رئيسية. العروة المتأخّرة — التي تُزرع
+    في الخريف وتُحصد في الشتاء والربيع — هي الأكثر تعرّضًا لليالي الباردة، وهي الأكثر تمركزًا في
+    الوادي. الأرقام المتاحة رسميًا وصحفيًا تعطي الصورة التالية:
+  </p>
+
+  <table class="t-compact">
+    <caption>جدول 2.1 — مؤشّرات السوق والمساحات (مصادرها في القسم 14)</caption>
+    <thead>
+      <tr><th style="width:34%">المؤشّر</th><th style="width:20%">القيمة</th><th>الدلالة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>إنتاج الجزائر من البطاطا 2024</td><td><strong>4.60 مليون طن</strong></td><td>على مساحة 135,414 هكتارًا، بمردود 33.9 طن/هكتار (FAOSTAT).</td></tr>
+      <tr><td>مساحة العروة المتأخّرة 2025 في الوادي</td><td><strong>35,000 هكتار</strong></td><td>توقّع إنتاج ~10.5 مليون قنطار، أي نحو 45% من الإنتاج الوطني للعروة.</td></tr>
+      <tr><td>مساحة العروة المتأخّرة 2024/2025</td><td><strong>33,000 هكتار</strong></td><td>حوالي 30% من المساحة المزروعة بالعروة على مستوى أربع ولايات.</td></tr>
+      <tr><td>المردود في الوادي</td><td><strong>300–350 قنطار/هكتار</strong></td><td>مردود مرتفع يعني أن كل هكتار مهدَّد يمثّل قيمة كبيرة.</td></tr>
+      <tr><td>سعر البيع للمستهلك (2025)</td><td><strong>150–180 دج/كغ</strong></td><td>سعر تجزئة متغيّر؛ سعر الحقل أقلّ منه.</td></tr>
+      <tr><td>كلفة إنتاج الهكتار</td><td><strong>~2 مليون دج</strong></td><td>تقدير ميداني منشور، ويشمل البذور والأسمدة والعمالة والري.</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    بهذه الأرقام، قيمة محصول الهكتار عند سعر حقل متحفّظ <span class="num">60 دج/كغ</span> ومردود
+    <span class="num">30 طنًا</span> تساوي نحو <span class="num">1.8 مليون دينار</span>. أي أن خسارة
+    <strong>10% فقط</strong> من محصول هكتار واحد تعني <span class="num">180,000 دينار</span> — وهو ما
+    يزيد على عشرين ضعف تكلفة عقدة FrostX كاملة. هذه المقارنة البسيطة هي حجّة المشروع الاقتصادية،
+    ويتفرّع عنها سؤال اللجنة المتوقّع: «كم كلّفكم الجهاز فعلًا؟» (القسم 6).
+  </p>
+
+  <div class="callout warn">
+    <p><strong>دقّة لغوية مهمّة:</strong> «الصقيع» في الاستعمال الزراعي لا يعني دائمًا تجمّد الماء في
+    الهواء. ما يهمّنا هو <em>الصقيع الأبيض على السطح</em> والتجمّد داخل الأنسجة. ولهذا نقيس حرارة
+    السطح مباشرة، ولا نكتفي بدرجة حرارة الهواء ولا بنقطة الندى.</p>
+  </div>
+
+  <h3>الفجوة التي نملؤها</h3>
+  <table>
+    <caption>جدول 2.2 — مقارنة بين ثلاث طرق شائعة للإنذار</caption>
+    <thead>
+      <tr><th style="width:22%">الطريقة</th><th>ما تقيسه</th><th>حدّها العملي</th><th style="width:16%">الكلفة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>نشرة الطقس</td><td>حرارة هواء متوقّعة على مستوى منطقة</td><td>لا تعرف حقلك، ولا سطح ورقتك، وقد تخطئ بعدّة درجات</td><td>مجانية</td></tr>
+      <tr><td>محطة أرصاد زراعية</td><td>هواء، رطوبة، ريح، إشعاع</td><td>دقيقة لكنها مكلفة، ثابتة، وتحتاج صيانة ومعايرة</td><td>مرتفعة</td></tr>
+      <tr><td>تطبيق طقس عام</td><td>نموذج عددي إقليمي</td><td>دقّة مكانية ضعيفة، ولا تحكّم ولا قياس ميداني</td><td>مجانية/اشتراك</td></tr>
+      <tr><td><strong>FrostX</strong></td><td>حرارة سطح + هواء + رطوبة، محليًا</td><td>عقدة واحدة تمثّل موقعًا واحدًا؛ تحتاج معايرة محلية</td><td><strong>منخفضة</strong></td></tr>
+    </tbody>
+  </table>
+
+  <p class="mb0">
+    الفجوة ليست في «توفّر معلومة الطقس»، بل في <strong>ملاءمة المعلومة لمكان القرار وزمانه</strong>.
+    المزارع لا يحتاج أن يعرف أن الولاية ستشهد صقيعًا؛ يحتاج أن يعرف أن <em>قطعةه</em> هذه،
+    <em>الليلة</em>، ستصل إلى ما دون الصفر عند السطح، وأن يتصرّف قبل منتصف الليل لا عند الفجر.
+  </p>
+</section>
+
+<!-- ══════════ 3. الفكرة ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">03 — الفكرة والحل</span>
+    <h2>FrostX: قياسٌ عند السطح، وقرارٌ في الحقل، وإنذارٌ في الجيب</h2>
+    <p class="sec-sub">تعريف المشروع، مبادئ تصميمه الخمسة، وحدوده المعلنة منذ البداية.</p>
+  </div>
+
+  <p class="lead">
+    FrostX منظومة إنذار وحماية من الصقيع مخصّصة لمحصولَي <strong>البطاطا</strong> و<strong>الطماطم</strong>.
+    تقيس العقدة الميدانية حرارة الهواء وحرارة السطح والرطوبة كل ثانية، وتُبثّ القراءات إلى تطبيق
+    يعمل على الهاتف أو الحاسوب، فيعرض الحالة والتحكّم والتحليل والاستشارة، ويُرسل إشعارًا عند أي
+    شكّ — ولو خفيفًا — مع عبارة مطمئنة عند انعدام الخطر.
+  </p>
+
+  <h3>المبادئ الخمسة التي بُني عليها</h3>
+  <div class="stack">
+    <div class="layer"><b>1 · القياس قرب الضرر</b><span>الحساس على مستوى الكانوبي لا في صندوق أرصاد مرتفع. القرار يُبنى على الحرارة التي «يشعر بها» النبات.</span></div>
+    <div class="layer"><b>2 · القرار محلي أولًا</b><span>العقدة تعمل وتُشغّل المضخة والمروحة دون إنترنت. الشبكة تخدم المراقبة والتحكّم عن بعد، لا الحماية نفسها.</span></div>
+    <div class="layer"><b>3 · التحفّظ في الإنذار</b><span>عتبة إنذار منخفضة، ومفهوم «أدنى شكّ يستدعي تنبيهًا»، لأن تكلفة الإنذار الكاذب أقل بكثير من تكلفة فوات الحماية.</span></div>
+    <div class="layer"><b>4 · شفافية النموذج</b><span>كل رقم معروض يمكن تتبّعه إلى معادلة أو قراءة. لا صندوق أسود، ولا «ذكاء اصطناعي» يُخفي الخطأ.</span></div>
+    <div class="layer"><b>5 · قابلية التصنيع المحلي</b><span>قطع متوفّرة، كود مفتوح للفريق، تجميع بسيط، وإصلاح ممكن في الورشة المحلية بدل انتظار قطع مستوردة.</span></div>
+  </div>
+
+  <h3>المنظومة في ثلاث قطع</h3>
+  <div class="grid-3">
+    <div class="card">
+      <h4>العقدة الميدانية</h4>
+      <p>ESP32 + DS18B20 مقاوم للماء + SHT31 + مرحّلان + جرس + مؤشّرات LED. تتحكّم في مضخة الرشّ
+      ومروحة التقليب، وتُبثّ الحالة بصيغة JSON.</p>
+    </div>
+    <div class="card">
+      <h4>تطبيق الويب</h4>
+      <p>واجهة عربية RTL بخمسة تبويبات: الحالة، التحكّم، التحليل، الاستشارات، الاتصال. يعمل كتطبيق
+      مثبّت (PWA) ويُخزّن سجلّ الأيام محليًا.</p>
+    </div>
+    <div class="card">
+      <h4>الموقع التعريفي</h4>
+      <p>صفحة عامة تشرح المشكلة والحلّ والجهاز والتوقّع والمؤشّرات، مع نموذج تواصل محمي ضد الإساءة
+      لاستقبال اهتمام المزارعين والشركاء.</p>
+    </div>
+  </div>
+
+  <h3>السيناريو الاستعمالي في ليلة صقيع</h3>
+  <table class="t-compact">
+    <caption>جدول 3.1 — تسلسل زمني لما يحدث فعليًا</caption>
+    <thead><tr><th style="width:14%">الوقت</th><th>ما يحدث في العقدة</th><th style="width:34%">ما يراه المزارع</th></tr></thead>
+    <tbody>
+      <tr><td><span class="num">18:00</span></td><td>غروب، بدء هبوط الحرارة، النموذج يبني منحنى الليلة من قراءات المساء.</td><td>الحالة «آمن»، وتوقّع أدنى حرارة عند الفجر.</td></tr>
+      <tr><td><span class="num">22:30</span></td><td>السطح يبرد أسرع من الهواء؛ الفارق يبلغ 4 °C؛ درجة الخطر ترتفع.</td><td>إشعار «احتمال صقيع» مع سبب الإنذار.</td></tr>
+      <tr><td><span class="num">00:40</span></td><td>حرارة السطح تقترب من العتبة؛ المنطق يفعّل المضخة، والمروحة إن كانت الريح ساكنة.</td><td>التبويب يتحوّل إلى «خطر»، والمضخة «تعمل».</td></tr>
+      <tr><td><span class="num">03:10</span></td><td>الحرارة تستقرّ فوق العتبة؛ الهستيريسيس يمنع الإيقاف المتكرّر حتى +4 °C.</td><td>استقرار القراءة، وسجلّ يوثّق دقائق التشغيل.</td></tr>
+      <tr><td><span class="num">06:40</span></td><td>شروق؛ إنهاء الحماية، وحفظ ملخّص الليلة (أدنى حرارة، دقائق البرودة، دقائق التشغيل).</td><td>تقرير «الاستشارة» لليلة المنقضية، ودروس للموسم القادم.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>ما ليس من مشروعنا (حدود معلنة)</h3>
+  <ul>
+    <li><strong>ليس نظام ريٍّ ذكيًا:</strong> المضخة تُستخدم للحماية من الصقيع، لا لجدولة الريّ حسب الرطوبة.</li>
+    <li><strong>ليس تشخيصًا آليًا للأمراض بالكاميرا:</strong> الاستشارات مبنية على الوحدات الحرارية والقواعد، لا على تحليل صور.</li>
+    <li><strong>ليس بديلًا عن المهندس الزراعي:</strong> يعطي إشارة وسببًا، والقرار النهائي للمزارع أو المستشار.</li>
+    <li><strong>لا يدّعي دقّة تنبؤ مطلقة:</strong> يعرض عدم اليقين، ويطلب معايرة ميدانية قبل التوسّع التجاري.</li>
+    <li><strong>لا يغطّي محاصيل أخرى بعد:</strong> البطاطا والطماطم فقط، لأن معايرة العتبات والوحدات الحرارية تختلف جذريًا بين المحاصيل.</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>الجملة التي نريد أن تبقى في ذهن اللجنة:</strong> «FrostX لا يمنع السماء من أن تُبرّد،
+    لكنه يمنع المزارع من أن يُفاجأ». كل قرار تقني في المشروع يخدم هذه الجملة: القياس عند السطح،
+    والإنذار قبل الحدث، والقرار في الحقل، والسجلّ بعد الليلة.</p>
+  </div>
+</section>
+
+<!-- ══════════ 4. البيولوجيا ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">04 — الأساس البيولوجي</span>
+    <h2>كيف يقتل الصقيع النبات، ولماذا تختلف البطاطا عن الطماطم</h2>
+    <p class="sec-sub">من تجمّد الماء بين الخلايا إلى حساسية المراحل، ثم الوحدات الحرارية والآفات.</p>
+  </div>
+
+  <p class="lead">
+    الضرر لا يبدأ عندما «يتجمّد النبات» كما يتجمّد الماء في كأس. يبدأ عندما يتكوّن الجليد في
+    الفراغات بين الخلايا (الأبوبلاست)، فيسحب الماء من داخل الخلية، ويزيد تركيز الأملاح، ويجهد
+    الأغشية، ثم يتوسّع الجليد ميكانيكيًا فيمزّق الأنسجة. ولهذا نجد النبات ذابلًا بعد الصقيع حتى لو
+    لم «يكن هناك ثلج» في الصباح.
+  </p>
+
+  <h3>سلسلة الضرر في أربع خطوات</h3>
+  <div class="grid-4">
+    <div class="card"><h4>1 · التبريد الإشعاعي</h4><p>السطح يفقد حرارته إلى الفضاء، ويهبط تحت حرارة الهواء بعدّة درجات.</p></div>
+    <div class="card"><h4>2 · التنوي الجليدي</h4><p>نوى جليدية — أحيانًا بكتيرية — تبدأ التجمّد عند حدود دون الصفر.</p></div>
+    <div class="card"><h4>3 · سحب الماء</h4><p>الجليد الخارجي يسحب ماء الخلية، فتجفّ الأغشية ويفقد النسيج مرونته.</p></div>
+    <div class="card"><h4>4 · تمزّق وموت</h4><p>توسّع الجليد يمزّق الجدران؛ تظهر البقع المحروقة ثم الجفاف والموت.</p></div>
+  </div>
+
+  <p>
+    نقطة أساسية: <strong>التقسية (acclimation)</strong> تغيّر العتبة. نبات تعرّض تدريجيًا لليالٍ
+    باردة يقاوم أكثر من نبات انتقل فجأة من دفء إلى صقيع. ولهذا لا يوجد رقم واحد «لدرجة قتل» لكل
+    بطاطا أو كل طماطم؛ توجد <em>مجالات</em> تتأثّر بالصنف والمرحلة والرطوبة وسرعة التبريد.
+  </p>
+
+  <table>
+    <caption>جدول 4.1 — حساسية تقريبية للأجزاء الهوائية (قيم أدبية إرشادية، لا تُغني عن معايرة الصنف محليًا)</caption>
+    <thead><tr><th style="width:20%">المحصول</th><th>المرحلة الحسّاسة</th><th style="width:24%">مجال ضرر محتمل</th><th>ما يحدث عمليًا</th></tr></thead>
+    <tbody>
+      <tr><td><strong>البطاطا</strong></td><td>الإنبات والبراعم الظاهرة</td><td>من <span class="num">−1</span> إلى <span class="num">−3 °C</span></td><td>احتراق القمم النامية، وتأخّر الإنبات، وانخفاض عدد السيقان.</td></tr>
+      <tr><td><strong>البطاطا</strong></td><td>النمو الخضري والنموّ الدرني</td><td>من <span class="num">−2</span> إلى <span class="num">−4 °C</span></td><td>بقع ورقية محروقة، توقّف مؤقّت للنمو، وفقدان مساحة تصنيع.</td></tr>
+      <tr><td><strong>الطماطم</strong></td><td>الشتلة والزراعة الحديثة</td><td>قرب <span class="num">0</span> إلى <span class="num">−1 °C</span></td><td>ذبول، اسوداد الأوراق، وحساسية عالية حتى للبرودة دون التجمد.</td></tr>
+      <tr><td><strong>الطماطم</strong></td><td>الإزهار والعقد</td><td>من <span class="num">0</span> إلى <span class="num">−2 °C</span></td><td>سقوط الأزهار، تشوّه العقد، وفقدان إنتاجية مباشر.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <p><strong>لماذا نعرض مجالات لا أرقامًا قاطعة؟</strong> لأن الرقم القاطع يُوهم بدقّة غير موجودة.
+    أمام اللجنة، الصدق المنهجي أقوى من رقم مبهر: نقول «هذه مجالات أدبية، وسنعايرها لصنفين محليين
+    في الموسم القادم». وهذا أيضًا سبب تصميم العتبات في البرنامج كمتغيّرات قابلة للضبط لا كأرقام
+    مغلقة داخل الكود.</p>
+  </div>
+
+  <h3>الوحدات الحرارية: لماذا لا يكفي «اليوم» كوحدة قياس؟</h3>
+  <p>
+    النبات لا ينمو بالساعات بل بالحرارة المتراكمة فوق حدّ أدنى. لذلك يستخدم التطبيق <strong>درجات
+    النمو اليومية (GDD)</strong>: مجموع الفرق بين معدّل حرارة اليوم وحدّ أدنى خاص بالمحصول، مع سقف
+    أعلى يمنع المبالغة في الأيام الحارّة. البطاطا تبدأ من <span class="num">7 °C</span> بسقف
+    <span class="num">30 °C</span>، والطماطم من <span class="num">10 °C</span> بسقف
+    <span class="num">34 °C</span>.
+  </p>
+  <div class="formula">
+    GDD<sub>day</sub> = max(0, min(T<sub>max</sub>, T<sub>cap</sub>) − max(T<sub>min</sub>, T<sub>base</sub>)) &nbsp;·&nbsp; <span>بحسب تعريف التطبيق في gdd.ts</span>
+  </div>
+  <p>
+    الفائدة عملية: بدل أن يقول التطبيق «مرّ 40 يومًا»، يقول «تراكم 520 وحدة حرارية»، وهو رقم مرتبط
+    بمرحلة النبات أكثر من التقويم. وتُستخدم هذه القيمة أيضًا لتقدير توقيت الآفات: جيل العنكبوت
+    ذي البقعتين يُقدَّر بنحو <span class="num">130</span> وحدة، وجيل الذبابة البيضاء بنحو
+    <span class="num">300</span> وحدة، وهي أرقام إرشادية معلنة في التطبيق.
+  </p>
+
+  <h3>الاستشارات: من القراءة إلى الفعل</h3>
+  <p>
+    طبقة الاستشارات في التطبيق لا تعيد عرض الرقم؛ تربطه بالمرحلة والمحصول والآفة. عند اختيار
+    البطاطا أو الطماطم، يحسب التطبيق الوحدات المتراكمة، يقدّر المرحلة، ثم يعرض:
+    <strong>الأعراض</strong> التي يجب البحث عنها، و<strong>الأسباب</strong> المحتملة،
+    و<strong>العلاج</strong> المتاح، و<strong>الوقاية</strong> التي تمنع تكرار المشكلة. الآفات
+    المدعومة حاليًا: العنكبوت ذو البقعتين في المحصولين، وفيروس تجعّد أوراق الطماطم (TYLCV)
+    وناقله الذبابة البيضاء.
+  </p>
+
+  <table class="t-compact">
+    <caption>جدول 4.2 — ما يقدّمه التطبيق مقابل ما يحتاج معرفة بشرية</caption>
+    <thead><tr><th style="width:26%">السؤال</th><th>التطبيق</th><th style="width:30%">المهندس الزراعي</th></tr></thead>
+    <tbody>
+      <tr><td>هل الليلة خطرة؟</td><td>نعم/احتمال/لا، مع سبب رقمي ووقت.</td><td>يضيف خبرة الموقع وتاريخ الحقل.</td></tr>
+      <tr><td>ماذا أفعل الآن؟</td><td>رشّ، مروحة، تغطية، بترتيب وأولوية.</td><td>يقرّر الشدّة والمدة والموارد.</td></tr>
+      <tr><td>ما هذه البقعة؟</td><td>استشارة مبنية على المرحلة والوحدات الحرارية.</td><td>تشخيص مخبري وميداني دقيق.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="mb0">
+    الخلاصة البيولوجية التي تحكم التصميم: <strong>الضرر يحدث عند السطح، ويختلف بالمرحلة، ويتأخّر
+    ظهوره ساعات</strong>. لذلك نقيس السطح، ونعرض المرحلة، ونُبقي سجلًّا يسمح بفهم ما حدث بعد الصباح.
+  </p>
+</section>
+
+<!-- ══════════ 5. المعمارية التقنية ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">05 — المعمارية التقنية</span>
+    <h2>أربع طبقات، وقناة واحدة للقرار</h2>
+    <p class="sec-sub">كيف تنتقل القراءة من الحساس إلى الشاشة، وما الذي يحدث عندما تنقطع الشبكة.</p>
+  </div>
+
+  <p class="lead">
+    النظام مبني على مبدأ "الحماية محلية، والمراقبة عبر الشبكة". العقدة تقرأ وتقرّر وتُنفّذ،
+    والتطبيق يعرض ويتحقّق ويوثّق. لا توجد نقطة واحدة يفشل عندها كل شيء: انقطاع الهاتف لا يوقف
+    المضخة، وانقطاع الإنترنت لا يوقف الإنذار المحلي.
+  </p>
+
+  <div class="stack">
+    <div class="layer"><b>الطبقة 1 · الحسّ</b><span>DS18B20 على مستوى الكانوبي (حرارة السطح/الهواء القريب) + SHT31 للرطوبة والحرارة، قراءة كل ثانية ومتوسط متحرّك لخمس قراءات.</span></div>
+    <div class="layer"><b>الطبقة 2 · القرار</b><span>ESP32 يحسب درجة الخطر، يقارن بالعتبات، يفعّل المضخة/المروحة، ويُصدر إنذارًا صوتيًا وضوئيًا. كل هذا دون شبكة.</span></div>
+    <div class="layer"><b>الطبقة 3 · النقل</b><span>JSON على USB (115200)، أو قراءة HTTP دورية عبر الشبكة المحلية، أو WebSocket عبر بوابة. نفس الصيغة في القنوات الثلاث.</span></div>
+    <div class="layer"><b>الطبقة 4 · العرض</b><span>تطبيق Next.js: حالة، تحكّم، تحليل، استشارات، اتصال؛ تخزين محلي لسجلّ الأيام؛ إشعارات المتصفّح؛ تقرير للطباعة.</span></div>
+  </div>
+
+  <h3>الجهاز: لوحة واحدة ومنطق واضح</h3>
+  <p>
+    العقدة مبنية على ESP32 مع حساس DS18B20 مقاوم للماء على ناقل OneWire، وحساس SHT31
+    للرطوبة (أساسي للتوقّع؛ وبدونه تُنشر القراءة Temperature فقط ولا تُنشر نقطة ندى مفترضة).
+    المنطق الأساسي في البرنامج الثابت (Firmware) بسيط ومقصود: قراءة، تنعيم، تقييم، تنفيذ،
+    نشر. ولا توجد أي عملية تحكّم تعتمد على استجابة خادم بعيد. وتضبط العقدة وقتها عبر NTP
+    وتختم كل قراءة بوقت Unix، لا بزمن الإقلاع.
+  </p>
+
+  <table class="t-compact">
+    <caption>جدول 5.1 — النهايات (Endpoints) وسلوكها</caption>
+    <thead><tr><th style="width:22%">النهاية</th><th style="width:16%">الطريقة</th><th>الوظيفة</th><th style="width:22%">سلوك الحماية</th></tr></thead>
+    <tbody>
+      <tr><td class="ltr">/api/state</td><td class="ltr">GET</td><td>آخر قراءة وحالة المضخة والمروحة والوضع.</td><td>قراءة فقط، بلا أسرار.</td></tr>
+      <tr><td class="ltr">/api/stream</td><td class="ltr">GET (SSE)</td><td>إطار واحد للتوافق، ثم يُغلق الاتصال.</td><td>التطبيق يقرأ <span class="ltr">/api/state</span> كل ثانية بدل بثّ مستمر.</td></tr>
+      <tr><td class="ltr">/api/control</td><td class="ltr">POST</td><td>تشغيل/إيقاف المضخة أو المروحة، أو تبديل الوضع.</td><td>مفتاح تحكّم، رفض غير المصرّح، ومنع إيقاف المضخة أثناء الصقيع (<span class="num">409</span>).</td></tr>
+      <tr><td class="ltr">/api/control?cmd=mode</td><td class="ltr">POST</td><td>تبديل تلقائي/يدوي مع إعادة فرض الحماية عند العودة للتلقائي.</td><td>نفس قواعد المصادقة.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>الأمان: قرارات صغيرة بأثر كبير</h3>
+  <div class="grid-2">
+    <div class="card"><h4>مفتاح للتحكّم</h4><p>طلبات التحكّم تتطلّب مفتاحًا يُقارَن بطريقة لا تكشف الفرق بالزمن. غياب المفتاح يعطي <span class="num">503</span>، والخطأ <span class="num">401</span>، وطريقة غير POST تعطي <span class="num">405</span>.</p></div>
+    <div class="card"><h4>لا CORS على التحكّم</h4><p>مسارات التحكّم لا تسمح لصفحات خارجية باستدعائها؛ وبذلك لا يستطيع موقع آخر تحريك مضخة في شبكة المزارع.</p></div>
+    <div class="card"><h4>ربط محلي فقط</h4><p>التطبيق يرفض عناوين خارج الشبكة المحلية عند إدخال رابط العقدة، لتقليل خطر توجيه التحكّم إلى عنوان عشوائي.</p></div>
+    <div class="card"><h4>قفل المضخة</h4><p>أثناء الصقيع يرفض النظام إيقاف ماء الحماية إلا بإجراء واعٍ. الحماية من الخطأ البشري جزء من التصميم لا إضافة لاحقة.</p></div>
+  </div>
+
+  <h3>التطبيق: حالة واحدة وخمس شاشات</h3>
+  <p>
+    التطبيق مكتوب بـ Next.js (App Router) وReact وTypeScript، ويعمل كصفحة ويب عادية بلا تثبيت
+    إجباري. الحالة مشتركة بين الشاشات: القراءة التي تصل من العقدة تظهر فورًا في "الحالة"، وتُغذّي
+    "التحليل"، وتدخل في "الاستشارات"، وتُسجَّل في سجلّ اليوم. التخزين المحلي يحفظ سجلّ الأيام
+    والمحصول واللغة والمظهر، فتظلّ التجربة مفهومة حتى بعد إغلاق الصفحة.
+  </p>
+  <table class="t-compact">
+    <caption>جدول 5.2 — مسؤوليات كل شاشة</caption>
+    <thead><tr><th style="width:18%">الشاشة</th><th>ما تعرضه</th><th style="width:26%">القرار الذي تدعمه</th></tr></thead>
+    <tbody>
+      <tr><td>الحالة</td><td>قراءة السطح، الإشارة، أدنى اليوم، درجة الخطر، حالة المضخة والمروحة.</td><td>هل أتدخّل الآن؟</td></tr>
+      <tr><td>التحكّم</td><td>تشغيل يدوي/تلقائي، اختبار المضخة والمروحة، وضع العقدة.</td><td>ماذا أُشغّل ومتى؟</td></tr>
+      <tr><td>التحليل</td><td>منحنى الليلة، سجلّ الأيام، دقائق البرودة، الوحدات الحرارية.</td><td>ما نمط الحقل عبر الموسم؟</td></tr>
+      <tr><td>الاستشارات</td><td>آفات المحصول، أعراضها وأسبابها وعلاجها ووقايتها بحسب المرحلة.</td><td>ما هذا العرض وكيف أعالجه؟</td></tr>
+      <tr><td>الاتصال</td><td>اختيار القناة: USB، شبكة محلية، WebSocket، أو عقدة افتراضية للتجربة.</td><td>كيف أوصل العقدة؟</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    القنوات الثلاث تخدم سياقات مختلفة: <strong>USB</strong> للتشخيص في الورشة أو العرض الميداني
+    دون شبكة؛ <strong>HTTP المحلي</strong> حيث تكون العقدة والخادم معروفين؛
+    <strong>WebSocket</strong> لبوابة أو وسيط يربط حقولًا متعدّدة. وجود "عقدة افتراضية" يسمح
+    بعرض التطبيق وتدريب المستخدم دون جهاز، وهي موسومة بوضوح بأن أرقامها محاكاة.
+  </p>
+
+  <div class="callout">
+    <p><strong>قرار معماري يستحق الدفاع عنه:</strong> لم نبنِ النظام على سحابة إجبارية. السحابة
+    تُضيف كلفة شهرية، وتُدخل اعتمادًا على الإنترنت في واحدة من أفقر مناطق البلاد اتصالًا،
+    وتُثير سؤال ملكية بيانات الفلاح. البديل الذي اخترناه — عقدة مستقلة + تطبيق محلي + قنوات
+    اختيارية — أعقد قليلًا في التطوير، لكنه أصدق في الميدان وأرخص في التشغيل.</p>
+  </div>
+
+  <h3>الاختبارات والتحقّق</h3>
+  <p>
+    مشروع الويب يحتوي اختبارات وحدة لطبقتَي التحليل والصقيع (باستخدام Vitest)، وفحص أنواع
+    TypeScript يمرّ دون أخطاء. الاختبارات تغطّي: حساب الوحدات الحرارية، تقييم الخطر، الهستيريسيس،
+    وحدود النموذج. أما البرنامج الثابت فيُختبر ميدانيًا عبر USB وقراءة HTTP، مع حالات قصوى
+    (حساس مفصول، محاولة إيقاف المضخة أثناء الصقيع، طلب تحكّم بلا مفتاح).
+  </p>
+  <div class="box">
+    <div class="box-title">ما الذي لم يُختبر بعد؟</div>
+    <p>لا توجد بعد سلسلة قياس ميدانية كاملة لموسم كامل على حقول متعدّدة. الاختبارات الحالية
+    تُثبت سلامة المنطق والبرمجيات، لا دقّة النموذج في تربة ومناخ الوادي. هذه نقطة نذكرها بصراحة
+    في كل عرض، لأنها الفرق بين نموذج أولي هندسي ومنتج مُعاير.</p>
+  </div>
+</section>
+
+<!-- ══════════ 6. الجهاز ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">06 — الجهاز</span>
+    <h2>عقدةٌ تُجمَّع محليًا بأقل من عشرة آلاف دينار</h2>
+    <p class="sec-sub">قائمة القطع، التوصيلات، التركيب الميداني، الصيانة، وأنماط الفشل وكيف نتعامل معها.</p>
+  </div>
+
+  <p class="lead">
+    كل قطعة اختيرت لسبب: التوفّر المحلي، الكلفة، والاستقرار في جوّ صحراوي. لا نستخدم قطعًا
+    "لأنها مثيرة"، بل لأنها تؤدّي وظيفة لا يمكن للنسخة الأرخص أن تؤدّيها بأمان.
+  </p>
+
+  <table>
+    <caption>جدول 6.1 — قائمة المواد (تقديرات أسعار تجزئة في الجزائر، نوفمبر 2026)</caption>
+    <thead><tr><th style="width:34%">القطعة</th><th style="width:12%">العدد</th><th style="width:18%">السعر التقديري (دج)</th><th>الوظيفة</th></tr></thead>
+    <tbody>
+      <tr><td>لوحة ESP32 DevKit (Wi-Fi)</td><td>1</td><td>1,800 – 2,800</td><td>المعالجة، الشبكة، منطق التحكّم.</td></tr>
+      <tr><td>حساس DS18B20 مقاوم للماء</td><td>1 – 2</td><td>350 – 700</td><td>حرارة السطح/الهواء بدقّة 0.5 °C.</td></tr>
+      <tr><td>حساس SHT31 (حرارة ورطوبة)</td><td>1</td><td>1,200 – 2,400</td><td>الرطوبة ونقطة الندى — شرط إصدار التوقّع.</td></tr>
+      <tr><td>وحدة مرحّلين 5V</td><td>1</td><td>600 – 1,200</td><td>تشغيل المضخة والمروحة بأمان.</td></tr>
+      <tr><td>جرس إنذار 5V</td><td>1</td><td>100 – 200</td><td>تنبيه سمعي في الحقل.</td></tr>
+      <tr><td>مؤشّرات LED + مقاومات</td><td>3</td><td>100 – 250</td><td>حالة مرئية: آمن/تحذير/خطر.</td></tr>
+      <tr><td>لوحة تجميع وأسلاك وأطراف</td><td>1</td><td>400 – 800</td><td>التجميع والتوصيل.</td></tr>
+      <tr><td>علبة IP65 + مداخل كابل</td><td>1</td><td>1,000 – 2,000</td><td>حماية من الغبار والرطوبة.</td></tr>
+      <tr><td>مزوّد 5V / 2A</td><td>1</td><td>700 – 1,100</td><td>تغذية العقدة.</td></tr>
+      <tr><td>متفرّقات (براغي، لاصق، كابل)</td><td>—</td><td>300 – 700</td><td>إتمام التركيب.</td></tr>
+    </tbody>
+    <tfoot><tr><td>الإجمالي التقديري</td><td>—</td><td>6,550 – 11,550</td><td>الوسط العملي ≈ 9,000 دج للعقدة.</td></tr></tfoot>
+  </table>
+
+  <h3>خريطة التوصيلات</h3>
+  <table class="t-compact">
+    <caption>جدول 6.2 — الأطراف المستخدمة في البرنامج الثابت</caption>
+    <thead><tr><th style="width:26%">الطرف (GPIO)</th><th style="width:26%">العنصر</th><th>ملاحظة تشغيلية</th></tr></thead>
+    <tbody>
+      <tr><td class="ltr">GPIO 4</td><td>DS18B20 (OneWire)</td><td>مقاومة سحب 4.7 kΩ، كابل محمي، والحساس عند مستوى الكانوبي.</td></tr>
+      <tr><td class="ltr">GPIO 16 / 17 / 18</td><td>LED أخضر / أصفر / أحمر</td><td>حالة مرئية من بعيد.</td></tr>
+      <tr><td class="ltr">GPIO 21</td><td>جرس</td><td>إنذار مسموع عند تجاوز العتبة.</td></tr>
+      <tr><td class="ltr">GPIO 22</td><td>مرحّل المضخة</td><td>فعّال بمستوى منخفض (Active LOW).</td></tr>
+      <tr><td class="ltr">GPIO 23</td><td>مرحّل المروحة</td><td>فعّال بمستوى منخفض.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <p><strong>تحذير كهربائي:</strong> المرحّل يتحكّم في دائرة تحكّم المضخة، وليس في تيار المضخة
+    الكبير مباشرة. أي تركيب ميداني يجب أن يمرّ عبر قاطع وحماية من التسريب، وبمراجعة كهربائي
+    مختص. العقدة منخفضة الجهد، لكن المضخة ليست كذلك.</p>
+  </div>
+
+  <h3>التركيب في الحقل: خمس خطوات</h3>
+  <ol>
+    <li><strong>الموقع:</strong> داخل الحقل لا على حافّته، بعيدًا عن الطريق والجدار، وبمحاذاة تمثّل
+    القطعة. الحساس على ارتفاع الكانوبي (30–60 سم حسب المرحلة)، لا في الهواء الطلق البعيد.</li>
+    <li><strong>الحماية:</strong> العلبة IP65 مرفوعة عن الأرض، والكابل في أنبوب، والمداخل محكمة.</li>
+    <li><strong>التغذية:</strong> مزوّد 5V محمي، ومعه إن أمكن بطارية صغيرة أو لوح شمسي لاستمرار
+    الحماية عند انقطاع التيار.</li>
+    <li><strong>الاختبار:</strong> قراءة معقولة، اختبار المرحّلين، اختبار الجرس، ثم اختبار
+    "حساس مفصول" للتأكّد من أن النظام يعلن عدم المعرفة ولا يُشغّل المضخة عشوائيًا.</li>
+    <li><strong>التوثيق:</strong> تسجيل الموقع والتاريخ ورقم العقدة، وربطها بالتطبيق، وحفظ أول
+    ليلة كمرجع للمعايرة.</li>
+  </ol>
+
+  <h3>الصيانة</h3>
+  <table class="t-compact">
+    <thead><tr><th style="width:20%">الدورية</th><th>ماذا نفعل</th><th style="width:30%">لماذا</th></tr></thead>
+    <tbody>
+      <tr><td>أسبوعيًا</td><td>مسح الحساس، فحص الكابل، التأكّد من القراءة مقابل مقياس مرجعي.</td><td>الغبار والرطوبة يغيّران الاستجابة.</td></tr>
+      <tr><td>شهريًا</td><td>اختبار المضخة والمروحة يدويًا، فحص العلبة والمداخل.</td><td>كشف تلف المرحّل أو دخول ماء قبل ليلة الصقيع.</td></tr>
+      <tr><td>موسميًا</td><td>معايرة الحساس، تحديث المعاملات المحلية، مراجعة سجلّ الليالي.</td><td>الحساس ينحرف، والنموذج يحتاج بيانات الموسم.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>أنماط الفشل: ماذا يحدث عندما يخطئ شيء؟</h3>
+  <table>
+    <caption>جدول 6.3 — تحليل موجز لأنماط الفشل وأثرها</caption>
+    <thead><tr><th style="width:24%">الفشل</th><th style="width:22%">الأثر</th><th>الاستجابة المصمّمة</th></tr></thead>
+    <tbody>
+      <tr><td>حساس مفصول أو تالف</td><td>لا قراءة موثوقة</td><td>تُعلن القراءة غير معروفة (لا تُعرض −127 كحرارة)، ولا تُشغَّل المضخة تلقائيًا بلا أساس، ويُنبَّه المستخدم.</td></tr>
+      <tr><td>انقطاع Wi-Fi</td><td>لا مراقبة عن بعد</td><td>الحماية المحلية تستمر؛ التطبيق يعلن "غير متصل" بدل عرض رقم قديم كأنه حالي.</td></tr>
+      <tr><td>انقطاع الكهرباء</td><td>توقّف كل شيء</td><td>توصية بمزوّد احتياطي/شمسي؛ والتصميم يوضّح أن هذه نقطة ضعف يجب معالجتها في النسخة الميدانية.</td></tr>
+      <tr><td>مرحّل عالق</td><td>مضخة تعمل بلا توقّف</td><td>اختبار شهري، وقاطع مستقل؛ وفي النسخة القادمة مراقبة تيار.</td></tr>
+      <tr><td>مضخة تعمل بلا ماء</td><td>تلف المضخة</td><td>تحذير تشغيلي واضح، وفحص مصدر الماء قبل الموسم.</td></tr>
+      <tr><td>طلب تحكّم خارجي</td><td>عبث بالمضخة</td><td>مفتاح، رفض CORS، وقفل الإيقاف أثناء الصقيع.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="mb0">
+    هذه الجدولة ليست اعترافًا بنقص التصميم بقدر ما هي إثبات نضجه: كل فشل متوقّع له سلوك معلن،
+    وكل سلوك يمكن اختباره. اللجنة تستطيع أن تسأل "ماذا لو فُصل الحساس؟" ونحن نُجيب بجملة واحدة:
+    "يقول التطبيق: لا أعرف، ولا يُشغّل المضخة"، لا بـ"لا يحدث ذلك عادة".
+  </p>
+</section>
+
+<!-- ══════════ 7. الخوارزميات ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">07 — الخوارزميات والنماذج</span>
+    <h2>معادلات قابلة للفحص، وحدود معروفة</h2>
+    <p class="sec-sub">من توقّع أدنى حرارة إلى درجة الخطر والهستيريسيس والوحدات الحرارية.</p>
+  </div>
+
+  <p class="lead">
+    لا يوجد "ذكاء اصطناعي" في قلب FrostX، بل نموذج فيزيائي-إحصائي منشور، وطبقة قرار شفّافة.
+    هذا خيار واعٍ: النموذج الذي يمكن شرحه أمام لجنة، وتصحيحه بمزرعة، أفضل من صندوق أسود لا
+    نعرف لماذا أخطأ.
+  </p>
+
+  <h3>1 · توقّع أدنى حرارة الليلة</h3>
+  <p>
+    نستخدم طريقة FAO بعد Allen: تُقاس حرارة الهواء ونقطة الندى بعد ساعتين من الغروب، ثم يُقدَّر
+    أدنى حرارة عند الفجر بعلاقة خطية، ويُوصف الهبوط بينهما بمنحنى جذر تربيعي.
+  </p>
+  <div class="formula">
+    T<sub>p</sub> = 0.494 · T<sub>0</sub> + 0.027 · T<sub>d</sub> − 5.783<br />
+    T(t) = T<sub>0</sub> − ((T<sub>0</sub> − T<sub>p</sub>) / √h) · √t
+  </div>
+  <p>
+    حيث <span class="ltr">T0</span> حرارة الهواء بعد الغروب، <span class="ltr">Td</span> نقطة
+    الندى، <span class="ltr">h</span> عدد الساعات حتى الفجر، و<span class="ltr">t</span> الساعات
+    المنقضية. الخطأ المنشور لهذه الفئة من النماذج <span class="num">1.4 °C</span>، ونعرضه
+    كحدّ أعلى لا كضمان.
+  </p>
+
+  <div class="callout warn">
+    <p><strong>الاعتراف الذي يقوّي المصداقية:</strong> المعاملات الافتراضية هي مثال FAO المنشور،
+    وليست معايرة على الوادي. الخطوة الأولى في خطة ما بعد التخرّج هي تركيب 5–10 عقد، تسجيل
+    ليالٍ كاملة، ثم إعادة تقدير المعاملات بانحدار محلي. حتى ذلك الحين، الرقم المعروض "تقديري"
+    ويُقال ذلك صراحةً في الواجهة.</p>
+  </div>
+
+  <h3>2 · حرارة السطح وفارق الكانوبي</h3>
+  <p>
+    الحساس يقيس حرارة الهواء القريب، لكن الخطر عند سطح الورقة. يقدّر النموذج الفارق من الإشعاع
+    والريح والسحاب والرطوبة: الفارق يتّسع في الليالي الصافية الساكنة، ويضيق مع الريح والغيم.
+    الحدّ الأقصى المعتمد <span class="num">3–5 °C</span>، ويُستخدم لتقدير أدنى حرارة على السطح،
+    وهي القيمة التي تُدخل في تقييم الخطر.
+  </p>
+
+  <h3>3 · الرطوبة ونقطة الندى</h3>
+  <p>
+    من حرارة الهواء والرطوبة النسبية نحسب نقطة الندى بمعادلة Magnus المحسّنة
+    (Alduchov &amp; Eskridge, 1996):
+  </p>
+  <div class="formula">
+    e<sub>s</sub> = 6.112 · exp(17.625 · T / (243.04 + T))<br />
+    T<sub>d</sub> = 243.04 · (ln(RH/100) + 17.625·T/(243.04+T)) / (17.625 − ln(RH/100) − 17.625·T/(243.04+T))
+  </div>
+  <p>
+    لماذا يهمّنا؟ لأن اقتراب حرارة السطح من نقطة الندى يعني تشبّعًا وقربًا من تكوّن الصقيع الأبيض،
+    ولأن الفارق بينهما أحد عوامل درجة الخطر. ولأن الجوّ الجاف في الوادي يجعل التبريد الإشعاعي
+    أشدّ، وهو ما تعكسه المعادلة لا الإحساس العام بالبرودة.
+  </p>
+
+  <h3>4 · درجة الخطر</h3>
+  <p>
+    درجة الخطر عدد من 0 إلى 100، ولا تُبنى على الحرارة وحدها. العامل المهيمن هو "هامش الورقة":
+    الحرارة 4 °C فوق الصفر تعطي صفرًا، و−2 °C تعطي 100. تُضاف إليه عوامل تصحيحية صغيرة:
+    التشبّع (حتى 10)، سرعة التبريد (حتى 8)، وظروف الصقيع الإشعاعي — ريح ساكنة وسماء صافية
+    (حتى 10، بواقع 5 لكل منهما).
+  </p>
+  <table class="t-compact">
+    <thead><tr><th style="width:22%">المجال</th><th style="width:26%">التصنيف</th><th>المعنى العملي</th></tr></thead>
+    <tbody>
+      <tr><td><span class="num">0 – 25</span></td><td>منخفض</td><td>لا خطر يُذكر، مع مراقبة عادية.</td></tr>
+      <tr><td><span class="num">25 – 50</span></td><td>متوسّط</td><td>يستحق الانتباه؛ إنذار مبكر وليس تنفيذًا إجباريًا.</td></tr>
+      <tr><td><span class="num">50 – 75</span></td><td>مرتفع</td><td>تدخّل وقائي: رشّ أو مروحة حسب الظرف.</td></tr>
+      <tr><td><span class="num">75 – 100</span></td><td>حرج</td><td>حماية فورية، ومتابعة كل دقيقة.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5 · الهستيريسيس ومنطق التشغيل</h3>
+  <p>
+    لو شغّلنا المضخة عند 3 °C وأوقفناها عند 3.1 °C، لدخل المرحّل في نقرٍ متواصل وأتلف المضخة.
+    لذلك يُشغَّل التشغيل عند عتبة أعلى، ولا يُسمح بالإيقاف إلا بعد صعود الحرارة إلى
+    <span class="num">4 °C</span>، مع فترة أمان. المنطق نفسه يمنع إيقاف ماء الحماية أثناء الصقيع
+    من واجهة التحكّم (استجابة <span class="num">409</span>)، وهو سلوك مقصود لا خطأ.
+  </p>
+
+  <h3>6 · الوحدات الحرارية والتحليلات</h3>
+  <p>
+    يحسب التطبيق GDD يوميًا من أدنى وأعلى حرارة مسجّلين، ويجمعها على الموسم، ويحوّلها إلى تقدير
+    للمرحلة. كما يبني سجلًّا يوميًا يتضمّن: أدنى وأعلى حرارة، وقت حدوثهما، دقائق البرودة،
+    دقائق ما دون الصفر، مجموع الدرجات الباردة، دقائق تشغيل المضخة والمروحة، ونسبة تغطية القياس.
+    هذه المؤشّرات هي التي تسمح للمزارع بعد الموسم أن يقول: "هذه الليلة كلّفتني 4 ساعات رشّ
+    و6 دقائق صقيع"، بدل الذاكرة الانتقائية.
+  </p>
+
+  <div class="box">
+    <div class="box-title">لماذا لا نستخدم تعلّم الآلة الآن؟</div>
+    <p>لأننا لا نملك بعد بيانات كافية، ولأن أي نموذج مُدرَّب على ليالٍ قليلة سيكون "دقيقًا" في
+    تلك الليالي وفاشلًا في غيرها. المسار الصحيح: جمع بيانات موسمين، ثم مقارنة النموذج الفيزيائي
+    بنموذج إحصائي، والاحتفاظ بالأفضل في كل موقع. هذا مذكور في خارطة الطريق لا في وعود العرض.</p>
+  </div>
+</section>
+
+<!-- ══════════ 8. التصميم ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">08 — تصميم التطبيق والموقع</span>
+    <h2>لغة بصرية واحدة: ليلٌ بارد، وضوءٌ دافئ عند الخطر</h2>
+    <p class="sec-sub">نظام الألوان والخطوط، بنية الصفحات، اتجاه RTL، الوصولية، والأداء.</p>
+  </div>
+
+  <p class="lead">
+    التطبيق يُستخدم غالبًا في ظروف صعبة: ليلًا، على هاتف متوسّط، في حقل، وربما بقفاز. لذلك
+    صُمّم للقراءة السريعة: رقم واحد كبير، لون واحد يدلّ على الحالة، وزرّان واضحان للتحكّم. كل ما
+    عدا ذلك تفصيل يمكن الوصول إليه بضغطة.
+  </p>
+
+  <h3>نظام التصميم</h3>
+  <table class="t-compact">
+    <caption>جدول 8.1 — الرموز البصرية الأساسية</caption>
+    <thead><tr><th style="width:22%">الرمز</th><th style="width:26%">القيمة</th><th>الاستخدام</th></tr></thead>
+    <tbody>
+      <tr><td>اللون الأساسي</td><td><span class="ltr">#0d7a71</span> (فيروزي عميق)</td><td>الهوية، النجاح، عناصر الحماية.
+      </td></tr>
+      <tr><td>لون الإنذار</td><td><span class="ltr">#c72d31</span> (أحمر)</td><td>الخطر والحرج فقط، لا للزينة.</td></tr>
+      <tr><td>لون التحذير</td><td><span class="ltr">#a35c00</span> (كهرماني)</td><td>احتمال، مراقبة، إجراء وقائي.</td></tr>
+      <tr><td>الخلفية الليلية</td><td><span class="ltr">#070d16</span></td><td>الوضع الداكن الافتراضي في التطبيق.</td></tr>
+      <tr><td>الخطوط</td><td>IBM Plex Sans Arabic + Reem Kufi</td><td>نص واضح للقراءة، وعنوان بشخصية هندسية.</td></tr>
+      <tr><td>الشبكة</td><td>مسافات 4/8 px، حواف 12–20 px</td><td>إيقاع ثابت بين البطاقات والأزرار.</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    في الوضع الداكن — وهو الافتراضي لأن الاستخدام الليلي هو الحالة الطبيعية — لا نستخدم الأسود
+    الصافي، بل أزرق ليليًا خفيفًا يقلّل إجهاد العين ويُبرز الفيروزي. الأحمر لا يظهر إلا عندما
+    يكون هناك خطر فعلي، حتى لا يفقد معناه. الأنيميشن محدود: نبضة على نقطة الحالة، وانتقال هادئ
+    عند تغيير الشاشة، مع احترام خيار "تقليل الحركة" في النظام.
+  </p>
+
+  <h3>الموقع التعريفي: إقناعٌ في ثلاث لفات تمرير</h3>
+  <figure>
+    <img src="site-hero-crop.png" alt="الصفحة الرئيسية لموقع FrostX" />
+    <figcaption>شكل 8.1 — الصفحة الرئيسية: عنوان يشرح الفجوة ("مقياس الهواء عند 0° والنشرة تقول 4")،
+    ومشهد ثلاثي الأبعاد يوضّح طبقات الحرارة، ومؤشّرات حيّة (الهواء، سطح الورقة، الفارق).</figcaption>
+  </figure>
+
+  <p>
+    الموقع ليس بروشورًا؛ هو أداة إقناع لمزارع أو شريك يفتح الرابط على هاتفه. بنيته:
+    <strong>الوعد</strong> (عنوان يصف المشكلة لا المنتج)، ثم <strong>الفجوة</strong> (لماذا لا تكفي
+    النشرة)، ثم <strong>كيف يعمل</strong> (ثلاث خطوات)، ثم <strong>العقدة</strong> (الجهاز ومكوّناته)،
+    ثم <strong>التوقّع والوحدات الحرارية</strong> (إثبات علمي)، ثم <strong>الأثر وخارطة الطريق</strong>،
+    ثم <strong>الفريق</strong> و<strong>التواصل</strong>.
+  </p>
+
+  <p>
+    المشهد الثلاثي الأبعاد للعقدة ليس زينة: المستخدم يستطيع تدوير الجهاز ورؤية مكان الحساس
+    والمرحّلين، وهذا يجيب على سؤال يتكرّر في الميدان — "أين أضع الحساس؟". وفي نسخة الهاتف
+    يُخفَّف المشهد أو يُستبدل بصورة ثابتة للحفاظ على الأداء.
+  </p>
+
+  <h3>اتجاه RTL، اللغة، والوصولية</h3>
+  <ul>
+    <li><strong>RTL أصلي لا معكوس:</strong> الشبكة والهوامش والأيقونات مبنية من اليمين، والأرقام
+      والوحدات معزولة باتجاه LTR كي لا تنقلب (<span class="ltr">−2.4 °C</span> لا <span class="ltr">4.2−</span>).</li>
+    <li><strong>ثلاث لغات:</strong> العربية والإنجليزية والفرنسية، مع حفظ الاختيار. العربية هي
+      الأصل في المحتوى لا ترجمة لاحقة.</li>
+    <li><strong>تباين وأحجام:</strong> نصوص لا تقلّ عن 12 px في الواجهة، وأهداف لمس لا تقلّ عن
+      44 px، وحالات تركيز واضحة للوحة المفاتيح.</li>
+    <li><strong>لا اعتماد على اللون وحده:</strong> كل حالة بلون <em>ونص</em> ورمز، لمن لا يميّز الألوان.</li>
+    <li><strong>أداء:</strong> الصفحة الرئيسية تُحمَّل بلا مكتبات ثقيلة، والمشهد الثلاثي يُحمَّل
+      كسولًا، والصور بأبعاد محدّدة لتقليل الاهتزاز.</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>قرار تصميمي يستحق الذكر:</strong> شاشة الحالة لا تعرض عشرة أرقام. تعرض حرارة
+    واحدة كبيرة، وحالة واحدة، وزرّين. بقية التفاصيل في "التحليل". السبب أن مزارعًا في الليل
+    يحتاج قرارًا في ثانيتين، لا لوحة تحكّم طائرة.</p>
+  </div>
+
+  <p class="mb0">
+    التطبيق يعمل كتطبيق ويب مثبّت (PWA) على الهاتف: أيقونة، شاشة بداية، وعمل بملء الشاشة،
+    دون متجر تطبيقات ودون كلفة نشر. هذا يقلّل حاجز التحميل في مناطق ضعيفة الاتصال، ويسمح
+    بتحديث فوري عند إصلاح خطأ.
+  </p>
+</section>
+
+<!-- ══════════ 9. الاقتصاد ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">09 — الجدوى الاقتصادية</span>
+    <h2>عقدة بتسعة آلاف، تحمي محصولًا بمليون وثمانمئة ألف</h2>
+    <p class="sec-sub">السوق، التكلفة، العائد، نموذج العمل، وتحليل الحساسية — بافتراضات معلنة.</p>
+  </div>
+
+  <p class="lead">
+    الأرقام التالية ليست تنبؤًا ماليًا، بل نموذج قرار. كل افتراض مكتوب، وكل رقم يمكن استبداله
+    برقم اللجنة أو رقم السوق في يوم العرض، وتُعاد النتيجة. هذه هي الطريقة الصحيحة لعرض جدوى
+    مشروع لم يُبَع منه جهاز بعد.
+  </p>
+
+  <h3>حجم السوق القابل للخدمة</h3>
+  <table class="t-compact">
+    <caption>جدول 9.1 — تقدير من الأسفل إلى الأعلى (Bottom-up)</caption>
+    <thead><tr><th style="width:38%">البند</th><th style="width:22%">القيمة</th><th>المصدر/الافتراض</th></tr></thead>
+    <tbody>
+      <tr><td>مساحة البطاطا في الوادي (عروة متأخّرة)</td><td>35,000 هكتار</td><td>تقديرات 2025 المنشورة.</td></tr>
+      <tr><td>مساحة إضافية (عروة رئيسية/شتوية)</td><td>~10,000 هكتار</td><td>افتراض تقديري، يُتحقّق منه ميدانيًا.</td></tr>
+      <tr><td>إجمالي المساحة المستهدفة</td><td><strong>~45,000 هكتار</strong></td><td>بطاطا فقط، دون الطماطم.</td></tr>
+      <tr><td>عقدة لكل هكتارين</td><td>22,500 عقدة</td><td>افتراض تغطية؛ يمكن تعديله حسب تجانس القطع.</td></tr>
+      <tr><td>اختراق 5% في ثلاث سنوات</td><td>1,125 عقدة</td><td>سيناريو متحفّظ لسوق محلي.</td></tr>
+      <tr><td>إيراد الأجهزة عند 12,000 دج</td><td>13.5 مليون دج</td><td>دون اشتراكات ولا خدمات.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>هيكل التكلفة والسعر</h3>
+  <table>
+    <caption>جدول 9.2 — من القطعة إلى السعر النهائي (تقديرات)</caption>
+    <thead><tr><th style="width:34%">البند</th><th style="width:20%">التكلفة (دج)</th><th>ملاحظة</th></tr></thead>
+    <tbody>
+      <tr><td>مواد العقدة</td><td>9,000</td><td>وسط تقديرات جدول 6.1.</td></tr>
+      <tr><td>تجميع واختبار</td><td>1,500</td><td>ساعة عمل فنية + تالف/إعادة.</td></tr>
+      <tr><td>تركيب ميداني</td><td>2,500</td><td>تنقّل، تثبيت، اختبار، تدريب قصير.</td></tr>
+      <tr><td>ضمان ودعم سنة</td><td>1,000</td><td>استبدال حساس، زيارات محدودة.</td></tr>
+      <tr><td><strong>التكلفة الكاملة للعقدة المركّبة</strong></td><td><strong>14,000</strong></td><td>قبل هامش التوزيع.</td></tr>
+      <tr><td>سعر بيع مقترح (تركيب كامل)</td><td><strong>19,900</strong></td><td>هامش إجمالي ≈ 30%.</td></tr>
+      <tr><td>اشتراك موسمي اختياري</td><td>9,900 / موسم</td><td>دعم، تحديث معاملات، تقارير، تنبيهات.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>العائد: كم يجب أن ينقذ الجهاز ليكون مربحًا؟</h3>
+  <p>
+    محصول هكتار بطاطا بمردود 30 طنًا وسعر حقل 60 دج/كغ يعطي <span class="num">1,800,000 دج</span>.
+    التكلفة الكاملة للعقدة المركّبة <span class="num">14,000 دج</span>، أي
+    <strong>0.78%</strong> من قيمة المحصول. بعبارة أخرى: يكفي أن يمنع الجهاز خسارة أقل من 1% من
+    محصول هكتار واحد، في موسم واحد، ليعادل كلفته.
+  </p>
+  <table class="t-compact">
+    <caption>جدول 9.3 — سيناريوهات الخسارة المتجنّبة (هكتار واحد، محصول 1.8 مليون دج)</caption>
+    <thead><tr><th>الخسارة المتجنّبة</th><th>القيمة (دج)</th><th>العائد على تكلفة العقدة</th><th>القراءة</th></tr></thead>
+    <tbody>
+      <tr><td>2%</td><td>36,000</td><td>2.6×</td><td>ليلة صقيع خفيفة واحدة.</td></tr>
+      <tr><td>5%</td><td>90,000</td><td>6.4×</td><td>حماية جزئية في مرحلة حسّاسة.</td></tr>
+      <tr><td>10%</td><td>180,000</td><td>12.9×</td><td>سيناريو واقعي لصقيع متوسط.</td></tr>
+      <tr><td>30%</td><td>540,000</td><td>38.6×</td><td>صقيع شديد في مرحلة الإنبات.</td></tr>
+      <tr><td>100%</td><td>1,800,000</td><td>128.6×</td><td>فقدان كامل لمحصول غير محمي.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <p><strong>الحجّة في جملة:</strong> لا نبيع "جهازًا بـ 20 ألف دينار"، نبيع <em>تأمينًا على محصول</em>
+    كلفته أقل من 1% من قيمته. وحتى لو حدث خطأ في الإنذار مرة، فإن تكلفة الإنذار الكاذب (تشغيل
+    مضخة لساعة) لا تُقارن بتكلفة صمت الجهاز ليلة واحدة.</p>
+  </div>
+
+  <h3>نموذج العمل: ثلاث طبقات إيراد</h3>
+  <div class="grid-3">
+    <div class="card"><h4>1 · بيع العقدة</h4><p>إيراد فوري عند التركيب، وهامش يغطّي التجميع والتوزيع. يناسب المزارع الكبير والتعاونية.</p></div>
+    <div class="card"><h4>2 · اشتراك موسمي</h4><p>دعم وتحديث معاملات وتقارير. إيراد متكرّر، ويخلق علاقة لا تنتهي عند البيع.</p></div>
+    <div class="card"><h4>3 · خدمة مُدارة</h4><p>تركيب وصيانة نيابة عن مستثمر غير مقيم. أعلى قيمة، وأقلّ حاجة لمعرفة تقنية عند العميل.</p></div>
+  </div>
+
+  <h3>تحليل الحساسية: ما الذي يهدّد النموذج؟</h3>
+  <table class="t-compact">
+    <thead><tr><th style="width:30%">المتغيّر</th><th style="width:22%">التأثير</th><th>التخفيف</th></tr></thead>
+    <tbody>
+      <tr><td>سعر البطاطا ينهار</td><td>قيمة المحصول تنخفض، وقد يؤجّل المزارع الشراء</td><td>بيع القيمة لا الجهاز، واشتراك منخفض الدخول، وإظهار العائد بالكيلوغرام لا بالدينار فقط.</td></tr>
+      <tr><td>اعتماد بطيء</td><td>إيراد الأجهزة أقلّ من المتوقّع</td><td>البدء بعشرة حقول مرجعية وتوسيع بالكلمة المنقولة.</td></tr>
+      <tr><td>كلفة الاستيراد ترتفع</td><td>هامش العقدة ينضغط</td><td>تجميع محلي، وتصميم يقبل بدائل قطع، وشراء بالجملة.</td></tr>
+      <tr><td>صقيع ضعيف لسنوات</td><td>"لماذا أشتري؟"</td><td>التحليل والسجلّ قيمة حتى في الليالي الآمنة؛ والتسويق يركز على إدارة المخاطر لا على الخوف.</td></tr>
+    </tbody>
+  </table>
+
+  <p class="mb0">
+    <strong>الاستثمار المطلوب للانطلاق:</strong> دفعة صغيرة (10–20 عقدة) للتجربة الميدانية، وأدوات
+    تجميع، وتغطية تنقّل، وحملة تصوير وتسويق. الأجهزة نفسها لا تحتاج مصنعًا: تجميع ورشة صغيرة
+    يكفي للانطلاق، والتوسّع يبرّر خطّ تجميع لاحقًا.
+  </p>
+</section>
+
+<!-- ══════════ 10. التسويق ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">10 — الاستراتيجية التسويقية</span>
+    <h2>من يشتري، ولماذا، وكيف نصل إليه في الوادي؟</h2>
+    <p class="sec-sub">الشرائح، الرسالة، القنوات، التسعير، خطة الإطلاق، ومؤشّرات القياس.</p>
+  </div>
+
+  <p class="lead">
+    المنتج لا يُشترى لأنه "تقنية"، بل لأنه يمنع خسارة يتذكّرها المزارع. لذلك لا نبدأ بالحديث عن
+    ESP32 أو النموذج الرياضي، بل عن الليلة التي احترق فيها الحقل. التقنية تأتي بعد ذلك كإثبات
+    أن الوعد قابل للتنفيذ.
+  </p>
+
+  <h3>الشرائح المستهدفة</h3>
+  <table>
+    <caption>جدول 10.1 — ترتيب الشرائح حسب الأولوية</caption>
+    <thead><tr><th style="width:24%">الشريحة</th><th style="width:22%">الحجم/السمة</th><th>الوجع</th><th style="width:24%">الرسالة</th></tr></thead>
+    <tbody>
+      <tr><td><strong>مزارع البطاطا الكبير</strong></td><td>أكثر من 5 هكتارات، ري محوري</td><td>خسارة ليلة واحدة تُلغي موسمًا</td><td>"اعرف ليلتك قبل الفجر، لا بعد الحريق."</td></tr>
+      <tr><td><strong>التعاونيات والفلاحات</strong></td><td>قرار جماعي، مساحات مجمّعة</td><td>لا يوجد نظام إنذار موحّد</td><td>"عقدة واحدة تحمي قطعة، وتعاونية تحمي منطقة."</td></tr>
+      <tr><td><strong>مستثمر غير مقيم</strong></td><td>يدير عن بعد</td><td>لا يعرف ما يحدث في حقله ليلًا</td><td>"حقلك في جيبك، ولو كنت في المدينة."</td></tr>
+      <tr><td><strong>مشتل الطماطم</strong></td><td>بيوت بلاستيكية وشتلات</td><td>حساسية عالية لأدنى انخفاض</td><td>"درجة واحدة قد تكفي لإنقاذ الدفعة."</td></tr>
+      <tr><td><strong>مهندس/مستشار زراعي</strong></td><td>يخدم عدة عملاء</td><td>يحتاج بيانات موثوقة ليقرّر</td><td>"أدوات تُدعم بها توصيتك، لا تُنافسك."</td></tr>
+    </tbody>
+  </table>
+
+  <h3>الرسالة: ثلاث ركائز لا تُنسى</h3>
+  <div class="grid-3">
+    <div class="card"><h4>عند السطح</h4><p>نقيس حيث يحدث الضرر، لا على بعد مترين في الهواء. الرقم الذي تراه هو ما "يشعر به" النبات.</p></div>
+    <div class="card"><h4>قبل الفجر</h4><p>إنذار مبكر يمنحك ساعات للتحرّك: رشّ، مروحة، تغطية. لا بعد أن ترى الاحتراق.</p></div>
+    <div class="card"><h4>بلا إنترنت</h4><p>العقدة تحمي محليًا. الشبكة للمراقبة، لا للحماية. حتى في أسوأ اتصال، القرار موجود.</p></div>
+  </div>
+
+  <h3>القنوات: حيث يوجد الفلاح فعلًا</h3>
+  <ul>
+    <li><strong>الحقل المرجعي:</strong> قطعة تجريبية بجانب طريق أو تعاونية، مع لوحة تعريف ونتائج
+      موثّقة. أقوى إعلان هو جار يقول "هذا الجهاز أنقذ بطاطاي".</li>
+    <li><strong>الغرف الفلاحية ومديريات المصالح الفلاحية:</strong> ورشات إرشاد، وعروض ضمن الأيام
+      الحقلية، وحضور أسواق البطاطا المحلية.</li>
+    <li><strong>مجموعات الوادي الفلاحية على فيسبوك وواتساب:</strong> محتوى قصير: صورة الحقل، قراءة
+      الليلة، "ماذا كان سيحدث لولا الإنذار؟"، وشهادات مزارعين.</li>
+    <li><strong>مهندسون ومستشارون:</strong> برنامج إحالة ونسخة تجريبية للاستشارات؛ هم قناة ثقة
+      لا قناة بيع مباشرة.</li>
+    <li><strong>الإذاعة المحلية والصحافة الفلاحية:</strong> قصة "ليلة صقيع" مع رقم حقيقي، لا
+      خبر تقني مجرّد.</li>
+    <li><strong>شركاء التقنيات الزراعية:</strong> بائعو أنظمة الري المحوري، ومحلات المستلزمات،
+      ومشاتل الطماطم؛ يبيعون للعميل نفسه في اللحظة نفسها.</li>
+  </ul>
+
+  <h3>التسعير: ثلاث حزم</h3>
+  <table class="t-compact">
+    <thead><tr><th style="width:22%">الحزمة</th><th style="width:18%">السعر التقديري</th><th>ما تتضمّنه</th><th style="width:22%">لمن</th></tr></thead>
+    <tbody>
+      <tr><td>أساسية</td><td>12,900 دج</td><td>عقدة، تركيب، تدريب، ضمان سنة.</td><td>مزارع صغير، قطعة واحدة.</td></tr>
+      <tr><td>احترافية</td><td>19,900 دج</td><td>عقدة + اشتراك موسم أول + تقارير + دعم أولوية.</td><td>مزارع متوسط/كبير.</td></tr>
+      <tr><td>مُدارة</td><td>من 35,000 دج/موسم</td><td>صيانة دورية، معايرة، متابعة ليلية، تقرير موسم.</td><td>مستثمر غير مقيم/تعاونية.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>خطة الإطلاق في ثلاث مراحل</h3>
+  <table>
+    <caption>جدول 10.2 — من التجربة إلى السوق</caption>
+    <thead><tr><th style="width:14%">المرحلة</th><th style="width:22%">المدّة</th><th>الهدف</th><th style="width:26%">مؤشّر النجاح</th></tr></thead>
+    <tbody>
+      <tr><td><strong>1 · إثبات</strong></td><td>موسم واحد</td><td>5–10 عقد في حقول مختلفة، بيانات ليالٍ كاملة، معايرة أولية.</td><td>بيانات صالحة لـ 80% من الليالي، وشهادتان مكتوبتان.</td></tr>
+      <tr><td><strong>2 · انتشار محلي</strong></td><td>6–12 شهرًا</td><td>50–100 عقدة في الوادي، شراكة مع تعاونيتين ومحلّ مستلزمات.</td><td>معدّل إحالة > 30%، ورضا > 4/5.</td></tr>
+      <tr><td><strong>3 · توسّع</strong></td><td>سنتان</td><td>ولايات أخرى (بسكرة، عين الدفلى، مستغانم)، وتوسيع المحاصيل بمعايرة.</td><td>نموّ إيراد متكرّر، وهامش إجمالي > 30%.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>مؤشّرات القياس</h3>
+  <div class="grid-4">
+    <div class="stat"><b>≥ 90%</b><span>نسبة الليالي التي وصلت فيها بيانات كاملة</span></div>
+    <div class="stat"><b>&lt; 5%</b><span>إنذارات كاذبة بعد المعايرة</span></div>
+    <div class="stat"><b>30%</b><span>إحالات من مزارع إلى آخر</span></div>
+    <div class="stat"><b>4/5</b><span>رضا المستخدم بعد موسم</span></div>
+  </div>
+
+  <div class="callout warn">
+    <p><strong>ما لا نفعله في التسويق:</strong> لا نُخيف المزارع بصور محاصيل محروقة لا نملكها، ولا
+    نَعِد بـ"إنقاذ مضمون 100%"، ولا ننشر أرقام سوق بلا مصدر. المصداقية هي رأس مال مشروع يُقدَّم
+    أمام هيئة رسمية، والوعد المبالغ فيه يهدمها في أول سؤال.</p>
+  </div>
+</section>
+
+<!-- ══════════ 11. المستقبل ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">11 — النظرة المستقبلية</span>
+    <h2>من عقدة واحدة إلى شبكة معرفة زراعية</h2>
+    <p class="sec-sub">ثلاثة آفاق، وما نبنيه وما لا نبنيه، وشروط الانتقال من نموذج إلى منتج.</p>
+  </div>
+
+  <p class="lead">
+    المشروع اليوم نسخة أولى صادقة: تقيس، تنبّه، تحمي، وتوثّق. الطريق بعده ليس "إضافة ميزات"،
+    بل رفع مستوى الثقة: معايرة أوسع، شبكة عقد، ثم قرارات موسمية مبنية على بيانات حقيقية.
+  </p>
+
+  <table>
+    <caption>جدول 11.1 — خارطة طريق بثلاثة آفاق</caption>
+    <thead><tr><th style="width:16%">الأفق</th><th style="width:30%">ماذا نبني</th><th style="width:28%">لماذا الآن</th><th>شرط الانتقال</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>قصير</strong><br><span class="small">0–12 شهرًا</span></td>
+        <td>معايرة محلية على 5–10 مواقع، تحسين واجهة المزارع، دليل تركيب مصوّر، نسخة طماطم للبيوت البلاستيكية.</td>
+        <td>المعايرة هي الفرق بين "نموذج" و"منتج". وكل ميزة إضافية قبلها تزيد المسافة عن الحاجة الحقيقية.</td>
+        <td>بيانات ليالٍ كاملة، خطأ توقّع أقل من 1.5 °C في 80% من الحالات.</td>
+      </tr>
+      <tr>
+        <td><strong>متوسّط</strong><br><span class="small">1–2 سنة</span></td>
+        <td>شبكة عقد في التعاونية، لوحة متابعة جماعية، تنبيهات واتساب/SMS، تشغيل بالطاقة الشمسية، مراقبة تيار المضخة.</td>
+        <td>المزارع لا يريد عقدة، يريد أن يعرف حقله. ولوحة التعاونية تخلق قيمة جماعية وتوزّع الكلفة.</td>
+        <td>50–100 عقدة عاملة، وتغطية اتصال لا تقلّ عن 80% من الليالي.</td>
+      </tr>
+      <tr>
+        <td><strong>بعيد</strong><br><span class="small">3–5 سنوات</span></td>
+        <td>منصّة إنذار إقليمية: خرائط صقيع مجهرية، ربط بالري المحوري، تقارير موسمية، واجهات للمؤسّسات، وتصدير للدول المجاورة.</td>
+        <td>البيانات المتراكمة تصبح أصلًا بحدّ ذاتها: توقّع أدقّ لكل قطعة، وتوصيات موسمية، وقرارات إرشاد وطني.</td>
+        <td>شبكة موثوقة، شراكات مؤسّسية، وحوكمة بيانات واضحة.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>ما نضيفه تقنيًا (بالترتيب)</h3>
+  <ol>
+    <li><strong>معايرة النموذج:</strong> إعادة تقدير المعاملات بانحدار محلي من بيانات العقد نفسها،
+      ومقارنة النموذج بنشرة محلية وبنموذج إحصائي بسيط.</li>
+    <li><strong>طاقة شمسية:</strong> لوح 6–10 W وبطارية، لتعمل العقدة عبر الليل دون كهرباء شبكة.
+      هذه أهم إضافة ميدانية لأن انقطاع التيار يعني فقدان الحماية في الليلة التي تحتاجها.</li>
+    <li><strong>مراقبة المضخة:</strong> حسّاس تيار/تدفّق يكشف "المضخة تعمل والماء مقطوع"، وهي
+      أعلى سبب لتلف المضخات في التشغيل اليدوي.</li>
+    <li><strong>اتصال منخفض الطاقة:</strong> LoRaWAN أو NB-IoT للمناطق التي لا يصلها Wi-Fi،
+      مع بقاء القرار محليًا.</li>
+    <li><strong>شبكة عقد:</strong> بروتوكول بسيط لتجميع القراءات في بوابة واحدة، وتقليل عدد
+      شرائح الاتصال والاشتراكات.</li>
+    <li><strong>الذكاء:</strong> بعد موسمين من البيانات، نموذج تعلّم آلي يدمج النشرة والقياس
+      المحلي، مع إبقاء النموذج الفيزيائي كمرجع قابل للتفسير.</li>
+  </ol>
+
+  <h3>ما لا نفعله (وهو قرار استراتيجي)</h3>
+  <ul>
+    <li>لا نتحوّل إلى "منصّة كل شيء" في الزراعة. المشروع يحلّ مشكلة واحدة بعمق: الصقيع.</li>
+    <li>لا نبيع بيانات المزارع. البيانات ملك من أنتجها، والتحليلات المجمّعة تُشارك بإذن.</li>
+    <li>لا نَعِد بإلغاء الحماية التقليدية. الجهاز طبقة إنذار وقرار، والمزارع يبقى صاحب القرار.</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>الطموح الذي يمكن الدفاع عنه:</strong> أن يصبح اسم FrostX مرادفًا لـ"ليلة بلا خسارة"
+    في الوادي، ثم في الجزائر. ليس لأن الجهاز الأرخص أو الأذكى، بل لأن كل مزارع يعرف واحدًا
+    يستخدمه ويشهد له.</p>
+  </div>
+</section>
+
+<!-- ══════════ 12. سيناريو العرض ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">12 — سيناريو العرض أمام اللجنة</span>
+    <h2>اثنتا عشرة دقيقة: من الألم إلى الإثبات</h2>
+    <p class="sec-sub">توزيع الوقت، ما يُقال، ما يُعرض حيًّا، وما لا يُفعل في قاعة المناقشة.</p>
+  </div>
+
+  <p class="lead">
+    العرض الجيّد ليس سردًا لكل ما فعلناه، بل رحلة قصيرة: مشكلة يعرفها الجميع، فجوة لا يعرفها
+    الجميع، حلّ يمكن رؤيته، ثم إثبات أنه ليس وعدًا. نترك التفاصيل للأسئلة، لأن الأسئلة هي
+    المكان الذي تظهر فيه العمق.
+  </p>
+
+  <table>
+    <caption>جدول 12.1 — توزيع الدقائق</caption>
+    <thead><tr><th style="width:12%">الدقائق</th><th style="width:28%">المحور</th><th>ما يُقال بالحرف (مختصر)</th></tr></thead>
+    <tbody>
+      <tr><td>0:00–1:00</td><td>الافتتاح</td><td>"ليلة صقيع واحدة في الوادي تكفي لمحو موسم. سؤالنا: كيف نعرف قبل الفجر؟"</td></tr>
+      <tr><td>1:00–3:00</td><td>المشكلة والفجوة</td><td>المقياس في الهواء، والضرر على السطح. النشرة تقول 4 °C والحقل يقول −1 °C.</td></tr>
+      <tr><td>3:00–4:30</td><td>الفكرة في جملة</td><td>عقدة تقيس عند النبات، تقرّر محليًا، وتنبّه قبل ساعات.</td></tr>
+      <tr><td>4:30–6:30</td><td>الجهاز (عرض حي)</td><td>نُشغّل العقدة، نُظهر القراءة، نُغلق الاتصال، ونُثبت أن الحماية تعمل.</td></tr>
+      <tr><td>6:30–8:30</td><td>النموذج والتحليل</td><td>معادلة التوقّع، درجة الخطر، والفرق بين "حرارة" و"قرار".</td></tr>
+      <tr><td>8:30–10:00</td><td>الأثر والاقتصاد</td><td>0.78% من قيمة المحصول، وسيناريوهات العائد.</td></tr>
+      <tr><td>10:00–11:00</td><td>الطريق</td><td>المعايرة، الطاقة الشمسية، الشبكة، ثم التوسّع.</td></tr>
+      <tr><td>11:00–12:00</td><td>الخاتمة</td><td>"لا نمنع الصقيع، نمنع المفاجأة." ثم ندعو للأسئلة.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>ما يُعرض حيًّا</h3>
+  <ul>
+    <li><strong>العقدة والقراءة:</strong> جهاز حقيقي يقرأ ويُظهر الرقم على الشاشة. إن تعذّر، فيديو
+      قصير مسجّل مسبقًا من الحقل، لا صورة ثابتة.</li>
+    <li><strong>التطبيق:</strong> شاشة الحالة أثناء اتصال، ثم فصل الاتصال وإظهار "غير متصل" بصدق،
+      ثم إعادة الاتصال.</li>
+    <li><strong>التقرير:</strong> صفحة تقرير يوم واحد فيها أدنى حرارة، ساعات الخطر، ودقائق
+      التشغيل. ورقة واحدة تُثبت أن النظام يُنتج أثرًا موثّقًا.</li>
+    <li><strong>الإنذار:</strong> تشغيل الجرس/الإشعار عند تجاوز عتبة (في القاعة، بمستوى منخفض).</li>
+  </ul>
+
+  <h3>قواعد ذهبية في القاعة</h3>
+  <div class="grid-2">
+    <div class="card"><h4>لا تقرأ الشرائح</h4><p>الشريحة صورة أو رقم؛ الكلام يشرح لماذا. من يقرأ يفقد القاعة في الشريحة الثانية.</p></div>
+    <div class="card"><h4>لا تُخفِ الحدود</h4><p>"لم نُعاير بعد" تُقال بثقة، ومعها خطة المعايرة. الاعتراف المنظّم يسبق سؤال اللجنة ويُحيّده.</p></div>
+    <div class="card"><h4>رقم واحد لكل فكرة</h4><p>0.78% للكلفة، 1.4 °C للخطأ، 9,000 دج للعقدة. الأرقام تُحفظ، والجمل الطويلة لا.</p></div>
+    <div class="card"><h4>أنهِ بجملة لا بشكر</h4><p>"لا نمنع الصقيع، نمنع المفاجأة" أقوى من "شكرًا لاستماعكم"، ويترك سؤالًا في الذهن.</p></div>
+  </div>
+
+  <div class="box">
+    <div class="box-title">إن سألتمونا: "ما أهم شيء تريدون أن نتذكّره؟"</div>
+    <p>أن الفلاح لا يحتاج جهازًا يعرف الحرارة، بل جهازًا يمنحه الوقت. كل قرار في التصميم — القياس
+    عند السطح، القرار المحلي، الإنذار المبكر، وقفل المضخة — يخدم هذه الجملة.</p>
+  </div>
+</section>
+
+<!-- ══════════ 13. الأسئلة والأجوبة ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">13 — الأسئلة المتوقّعة والأجوبة</span>
+    <h2>عشرون سؤالًا، وأجوبة لا تتهرّب</h2>
+    <p class="sec-sub">مرتّبة كما تُطرح عادةً: علمي، تقني، ميداني، اقتصادي، ثم أسئلة اللجنة الصعبة.</p>
+  </div>
+
+  <div class="qa">
+    <h4>1. ما الجديد؟ هناك أنظمة كثيرة تقيس الحرارة.</h4>
+    <p>الجديد ليس الحساس، بل <strong>موضع القياس وطبقة القرار</strong>. معظم الأنظمة تقيس حرارة
+    الهواء على ارتفاع ثابت وتعرض رقمًا. FrostX يقيس قرب الكانوبي، يقدّر حرارة السطح، ويحوّل ذلك
+    إلى درجة خطر وقرار تشغيل، ثم يوثّق الليلة. الفرق بين "مقياس" و"نظام إنذار" هو الفرق بين
+    معرفة أن الجو بارد، ومعرفة أن محصولك في خطر خلال ثلاث ساعات.</p>
+  </div>
+
+  <div class="qa">
+    <h4>2. أليست النشرة الجوية كافية؟</h4>
+    <p>النشرة تصف منطقة، لا قطعة. وفي الوادي، الفرق بين حقل منخفض وحقل مرتفع قد يتجاوز درجتين،
+    والتبريد الإشعاعي يختلف بين تربة رملية وأخرى، وبين محمي وغير محمي. النشرة أداة تخطيط،
+    والجهاز أداة قرار لحظة بلحظة. نحن لا ننافس الأرصاد، نكملها على مستوى الحقل.</p>
+  </div>
+
+  <div class="qa">
+    <h4>3. هل النموذج معاير على مناخ الوادي؟</h4>
+    <p>لا، ونقولها بوضوح. المعاملات الحالية من مثال FAO المنشور، والخطأ المرجعي 1.4 °C. الخطة
+    الأولى بعد التخرّج هي تركيب 5–10 عقد وتسجيل ليالٍ كاملة ثم إعادة تقدير المعاملات محليًا.
+    حتى ذلك الحين، الواجهة تصف الرقم بأنه "تقديري". المشروع يُثبت المنهجية والجهاز، لا يدّعي
+    معايرة لم تُنجز.</p>
+  </div>
+
+  <div class="qa">
+    <h4>4. لماذا ESP32 وليس Arduino أو Raspberry Pi؟</h4>
+    <p>ESP32 يجمع المعالج والشبكة بسعر منخفض واستهلاك منخفض، ويكفي لحساب النموذج وخدمة HTTP المحلية.
+    Arduino Uno لا يملك شبكة أصلية ويحتاج وحدات إضافية، وRaspberry Pi أغلى ويستهلك أكثر ويحتاج
+    نظام تشغيل قد يتوقّف. للوظيفة المطلوبة — قرار محلي بسيط ونشر خفيف — ESP32 هو التوازن الصحيح.</p>
+  </div>
+
+  <div class="qa">
+    <h4>5. ماذا يحدث إذا انقطع الإنترنت؟</h4>
+    <p>الحماية تستمر. القرار والمرحّلات داخل العقدة، لا في السحابة. التطبيق يفقد المراقبة عن بعد
+    ويعرض "غير متصل"، لكن الإنذار المحلي (ضوء/جرس/تشغيل) يبقى. هذا قرار معماري مقصود: لا نضع
+    أمان المحصول خلف اتصال قد ينقطع في أسوأ لحظة.</p>
+  </div>
+
+  <div class="qa">
+    <h4>6. وماذا لو انقطعت الكهرباء؟</h4>
+    <p>هذه نقطة الضعف الأهم في النسخة الحالية. الحلّ المخطّط لوح شمسي 6–10 W مع بطارية، يغطّي
+    ليلتين إلى ثلاثًا. نذكرها كخطر تشغيلي لا كتفصيل، لأن صمت الجهاز ليلة الصقيع أسوأ من عدم
+    وجوده: يعطي طمأنينة كاذبة.</p>
+  </div>
+
+  <div class="qa">
+    <h4>7. ماذا لو تلف الحساس أو انفصل؟</h4>
+    <p>النظام يميّز بين "حرارة" و"لا أعرف". القراءة غير الصالحة (مثل −127 °C الناتجة عن فصل
+    DS18B20) لا تُعرض كحرارة، ولا تُستخدم لتشغيل المضخة تلقائيًا، ويُنبَّه المستخدم. هذا مُختبَر
+    في البرنامج الثابت، ومذكور في جدول أنماط الفشل.</p>
+  </div>
+
+  <div class="qa">
+    <h4>8. هل الرشّ والمروحة كافيان فعلًا ضد الصقيع؟</h4>
+    <p>ليسا علاجًا سحريًا. الرشّ فعّال في الصقيع الإشعاعي (سماء صافية وريح ساكنة) لأن الماء يُطلق
+    حرارة كامنة عند التجمد، لكنه يستهلك ماءً وقد يزيد الرطوبة والأمراض إن أُسيء استخدامه. المروحة
+    تخلط الهواء الدافئ الأعلى بالسطح، وتفشل عند الريح العالية أو الصقيع الشديد. لذلك النظام
+    يُظهر <em>نوع</em> الليلة ويوصي بالإجراء المناسب، ولا يُشغّل كل شيء دائمًا.</p>
+  </div>
+
+  <div class="qa">
+    <h4>9. ألا يستهلك الرشّ ماءً كثيرًا في منطقة صحراوية؟</h4>
+    <p>نعم، وهذا سبب إضافي لعدم الرشّ إلا عند الحاجة. النظام يعمل بالعتبات والهستيريسيس، فلا
+    يُشغّل المضخة عند كل انخفاض عابر. وفي المستقبل، ربطه بمصدر الماء وحساب الكلفة لكل ليلة يسمح
+    للمزارع بمقارنة الماء المحروق بالمحصول المنقذ. القرار الاقتصادي جزء من التوصية لا خارجها.</p>
+  </div>
+
+  <div class="qa">
+    <h4>10. ما دقّة القياس؟ وهل تكفي؟</h4>
+    <p>DS18B20 بدقّة ±0.5 °C في المجال المعني، وSHT31 أدقّ في الرطوبة. لكن الدقّة ليست المشكلة
+    الكبرى؛ <strong>التمثيل المكاني</strong> هو: حساس واحد في هكتار قد لا يمثّل بقعة منخفضة
+    بصقيع أشد. لذلك نوصي بعقدة لكل قطعة متجانسة، والنسخة القادمة تدعم أكثر من حساس على العقدة
+    الواحدة.</p>
+  </div>
+
+  <div class="qa">
+    <h4>11. هل يمكن لمزارع أن يعطّل الحماية بالخطأ؟</h4>
+    <p>هذا سؤال تصميم قبل أن يكون سؤال أمان. أثناء الصقيع، يرفض النظام إيقاف مضخة الحماية
+    (استجابة 409)، ويحتاج التحكّم إلى مفتاح. الوضع اليدوي متاح للتشخيص، لكن العودة للتلقائي
+    تُعيد فرض الحماية. نفترض أن المستخدم سيتصرّف بسرعة تحت ضغط، ونصمّم لذلك.</p>
+  </div>
+
+  <div class="qa">
+    <h4>12. التكلفة مرتفعة على مزارع صغير.</h4>
+    <p>التكلفة الكاملة للعقدة المركّبة نحو 14,000 دج، والسعر المقترح 19,900 دج. مقابل محصول هكتار
+    بقيمة 1.8 مليون دج، هذا أقل من 1.1%. وللمزارع الصغير هناك حزمة أساسية بـ 12,900 دج، وإمكان
+    الشراء الجماعي عبر التعاونية. السؤال ليس "هل الثمن مرتفع؟" بل "هل ثمن ليلة واحدة أقل؟".</p>
+  </div>
+
+  <div class="qa">
+    <h4>13. من يدفع فعلًا: المزارع أم الدولة؟</h4>
+    <p>الثلاثة ممكنون. المزارع الكبير يدفع مقابل قيمة مباشرة. التعاونية تدفع مقابل خدمة لأعضائها.
+    والمؤسّسات (مديرية فلاحية، غرفة، برنامج دعم) تدفع مقابل تغطية إرشادية وبيانات. نموذج العمل
+    لا يعتمد على مصدر واحد، وهذا ما يجعله قادرًا على النجاة من تأخّر أي جهة في الدفع.</p>
+  </div>
+
+  <div class="qa">
+    <h4>14. هل السوق كبير بما يكفي؟</h4>
+    <p>بطاطا الوادي وحدها نحو 35,000 هكتار في عروة متأخّرة، أي 22,500 عقدة عند عقدة لكل هكتارين.
+    اختراق 5% فقط في ثلاث سنوات يعني 1,125 عقدة و13.5 مليون دج من الأجهزة، قبل الاشتراكات
+    والخدمات، وقبل الطماطم والولايات الأخرى. لا نحتاج سوقًا وهميًا؛ نحتاج 5% من سوق نعرفه.</p>
+  </div>
+
+  <div class="qa">
+    <h4>15. لماذا البطاطا والطماطم فقط؟</h4>
+    <p>لأن التخصّص يعني الدقّة. لكل محصول عتبات وعتبات نمو ومراحل مختلفة؛ تعميم النموذج على
+    عشرين محصولًا بلا معايرة يعطي عشرين نتيجة خاطئة. البطاطا والطماطم هما المحصولان الأكثر
+    حضورًا في الوادي والأكثر حساسية للصقيع في مراحل محدّدة، وهما بداية منطقية لا نهاية طموحة.</p>
+  </div>
+
+  <div class="qa">
+    <h4>16. هل يمكن توسيعه لدول أخرى (المغرب، مصر، إسبانيا)؟</h4>
+    <p>تقنيًا نعم: العقدة لا تعرف الجغرافيا. لكن التوسّع الحقيقي يحتاج معايرة مناخية لكل منطقة،
+    وشراكة محلية للتركيب والدعم، واحترام تنظيم الاتصالات. لذلك نقول: المنتج قابل للنقل، لكن
+    المعايرة غير قابلة للنقل. هذا يفتح باب شراكات بدل ادّعاء جاهزية عالمية.</p>
+  </div>
+
+  <div class="qa">
+    <h4>17. ما الفرق بينكم وبين تطبيق طقس أو شركة إنذار؟</h4>
+    <p>تطبيق الطقس يعطيك توقّعًا عامًّا؛ نحن نعطيك قياسًا في حقلك، وقرارًا مرتبطًا بمحصولك ومرحلته.
+    شركة الإنذار تبيع تنبيهًا؛ نحن نبيع <strong>سلسلة كاملة</strong>: قياس، قرار، تنفيذ، وتوثيق.
+    وأهمّ فرق: نظامنا يعمل بلا إنترنت، في منطقة قد لا يكون فيها اتصال أصلًا.</p>
+  </div>
+
+  <div class="qa">
+    <h4>18. ما أكبر ضعف في المشروع؟</h4>
+    <p>غياب المعايرة الميدانية الطويلة، يليه اعتماد النسخة الحالية على الكهرباء. لا نقدّم المشروع
+    كمنتج مكتمل، بل كنظام مُثبت المبدأ يحتاج موسمًا للتحقّق. الفرق بين فريق يقول "لا يوجد ضعف"
+    وفريق يقول "هذان ضعفان ولدينا خطة" هو الفرق بين عرض طلابي ومشروع قابل للاستثمار.</p>
+  </div>
+
+  <div class="qa">
+    <h4>19. كيف تضمنون أن الإنذار يوقظ المزارع؟</h4>
+    <p>الإنذار المحلي (جرس وضوء) يعمل في الحقل، والتطبيق يُصدر إشعارًا على الهاتف، والاشتراك
+    المستقبلي يضيف SMS/واتساب. لكن الأهم أن الإنذار يجب أن يكون <em>قابلًا للتصديق</em>: إنذار
+    واحد كاذب يعلّم المستخدم تجاهل النظام. لذلك نضبط العتبات والهستيريسيس ونقيس الإنذارات
+    الكاذبة كمؤشّر رسمي.</p>
+  </div>
+
+  <div class="qa">
+    <h4>20. ما مصير المشروع بعد التخرّج؟ ومن يملكه؟</h4>
+    <p>المشروع من إنجاز فريق من ثلاثة طلبة في المدرسة العليا للفلاحة الصحراوية بالوادي. المسار
+    المقترح: موسم تجريبي مع تعاونية، ثم تأسيس كيان صغير للتجميع والدعم، مع حماية اسم وهوية
+    FrostX. ونحن منفتحون على شراكة مع مؤسسة بحثية أو حاضنة، لأن المعايرة تحتاج بيانات
+    وموسمًا، لا رأس مال كبير.</p>
+  </div>
+</section>
+
+<!-- ══════════ 14. المراجع ══════════ -->
+<section class="page">
+  <div class="sec-head">
+    <span class="sec-num">14 — المراجع والملحق</span>
+    <h2>ما استندنا إليه، وبطاقة المشروع</h2>
+    <p class="sec-sub">مصادر علمية وإحصائية، ثم بطاقة تقنية في صفحة واحدة.</p>
+  </div>
+
+  <h3>مراجع علمية وتقنية</h3>
+  <ol class="refs">
+    <li>Allen, R.G., Pereira, L.S., Raes, D., Smith, M. (1998). <em>Crop evapotranspiration —
+      Guidelines for computing crop water requirements</em>. FAO Irrigation and Drainage Paper 56.
+      (أساس نموذج تقدير أدنى حرارة الليلة ومنحنى الهبوط.)</li>
+    <li>Alduchov, O.A., Eskridge, R.E. (1996). Improved Magnus form approximation of saturation
+      vapor pressure. <em>Journal of Applied Meteorology</em>, 35(4), 601–609.</li>
+    <li>FAO. <em>FAOSTAT — Crops and livestock products</em>. بيانات الإنتاج والمساحة والمردود
+      (اطّلع عليها 2026).</li>
+    <li>Radio Algérie / APS (2025). تقارير حول عروة البطاطا المتأخّرة في الوادي ومساحاتها
+      وتوقّعات إنتاجها.</li>
+    <li>TSA (avril 2025). تقرير أسعار البطاطا في السوق الجزائرية.</li>
+    <li>Espressif Systems. <em>ESP32 Technical Reference Manual</em>؛ وMaxim Integrated.
+      <em>DS18B20 Programmable Resolution 1-Wire Digital Thermometer</em> datasheet.</li>
+    <li>Sensirion. <em>SHT3x-DIS Datasheet</em> (حساس الحرارة والرطوبة).</li>
+    <li>مصادر ميدانية محلية: زيارات الحقول، أحاديث مع مزارعين ومهندسين في الوادي (2025–2026)،
+      تُستخدم لفهم الممارسة لا كمرجع إحصائي.</li>
+  </ol>
+
+  <div class="callout">
+    <p><strong>ملاحظة منهجية:</strong> الأرقام الاقتصادية في هذا التقرير سيناريوهات بافتراضات
+    معلنة، وليست بيانات محاسبية. كل جدول يمكن إعادة حسابه أمام اللجنة بتبديل سعر أو مردود أو
+    نسبة تبنّي. الشفافية هنا ليست ضعفًا في العرض، بل جزء من الحجّة.</p>
+  </div>
+
+  <h3>بطاقة المشروع</h3>
+  <table class="card-table">
+    <tbody>
+      <tr><th style="width:26%">اسم المشروع</th><td>FrostX — منظومة إنذار مبكر من الصقيع</td></tr>
+      <tr><th>الفريق</th><td>كناز عبد الجليل · قراش محمد إقبال · عامر براهيم</td></tr>
+      <tr><th>المؤسسة</th><td>المدرسة العليا للفلاحة الصحراوية — الوادي، الجزائر</td></tr>
+      <tr><th>المحاصيل المستهدفة</th><td>البطاطا والطماطم</td></tr>
+      <tr><th>العقدة</th><td>ESP32 · DS18B20 · SHT31 · مرحّلان · جرس · مؤشّرات LED · علبة IP65</td></tr>
+      <tr><th>القياس</th><td>كل ثانية، بمتوسط متحرّك لخمس قراءات؛ الحساس عند مستوى الكانوبي</td></tr>
+      <tr><th>العتبات</th><td>هامش آمن 7 °C · تحذير 3 °C · تحرير 4 °C (هستيريسيس)</td></tr>
+      <tr><th>النموذج</th><td>FAO/Allen لتوقّع أدنى حرارة + Magnus لنقطة الندى + درجة خطر 0–100</td></tr>
+      <tr><th>التطبيق</th><td>Next.js · React · TypeScript · PWA · ثلاث لغات · تخزين محلي</td></tr>
+      <tr><th>القنوات</th><td>USB Serial · HTTP محلي · WebSocket · عقدة افتراضية للتجربة</td></tr>
+      <tr><th>تكلفة العقدة</th><td>≈ 9,000 دج مواد · ≈ 14,000 دج مركّبة · سعر مقترح 19,900 دج</td></tr>
+      <tr><th>سوق البداية</th><td>≈ 35,000 هكتار بطاطا في الوادي (عروة متأخّرة)</td></tr>
+      <tr><th>الحالة</th><td>نموذج أولي عامل: جهاز + تطبيق + نموذج قرار + اختبارات وحدة</td></tr>
+    </tbody>
+  </table>
+
+  <div class="closing">
+    <p class="big">«لا نمنع الصقيع. نمنع المفاجأة.»</p>
+    <p>FrostX — من الوادي، إلى كل حقل ينتظر الفجر.</p>
+  </div>
+</section>
+
+</body>
+</html>
