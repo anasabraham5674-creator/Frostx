@@ -1,11 +1,17 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFile, mkdir, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 export const MAX_SUBMISSIONS_PER_CUSTOMER = 2;
 const MAX_TOTAL_RECORDS = 500;
 
-const DATA_FILE = path.join(process.cwd(), 'data', 'contact-submissions.jsonl');
+// Vercel functions run on a read-only bundle; only the temp folder is writable.
+const DATA_DIR = process.env.VERCEL
+  ? path.join(tmpdir(), 'frostx-data')
+  : path.join(process.cwd(), 'data');
+
+const DATA_FILE = path.join(DATA_DIR, 'contact-submissions.jsonl');
 
 export type ContactRecord = {
   id: string;
@@ -56,7 +62,7 @@ export function saveIfUnderLimit(
       createdAt: new Date().toISOString(),
       ...input,
     };
-    await mkdir(path.dirname(DATA_FILE), { recursive: true });
+    await mkdir(DATA_DIR, { recursive: true });
     await appendFile(DATA_FILE, `${JSON.stringify(record)}\n`, 'utf8');
     return 'saved' as const;
   });

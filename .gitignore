@@ -17,4 +17,9 @@ pptx_work/
 arena-skill/
 **/build/
 **/secrets.h
+**/secrete.h
+**/secrete.h.txt
 readback.bin
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
